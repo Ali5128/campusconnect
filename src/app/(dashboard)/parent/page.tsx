@@ -42,7 +42,7 @@ export default function ParentDashboard() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {parentFeatures.map((feature) => (
-          <Card key={feature.title} className="flex flex-col">
+          <Card key={feature.title} className="flex flex-col transition-transform hover:scale-105 hover:shadow-lg">
             <CardHeader className="flex flex-row items-center gap-4">
               <div className="p-3 rounded-md bg-primary/10 text-primary">
                 {feature.icon}

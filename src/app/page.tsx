@@ -1,21 +1,36 @@
 import { LoginForm } from '@/components/auth/login-form';
 import { Icons } from '@/components/icons';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-2xl">
-        <CardHeader className="items-center text-center space-y-4">
-          <Icons.logo className="h-12 w-12 text-primary" />
-          <CardTitle className="text-3xl font-bold tracking-tight">
-            Welcome to CampusConnect
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LoginForm />
-        </CardContent>
-      </Card>
-    </main>
+    <div className="relative min-h-screen flex items-center justify-center p-4 bg-grid-black/[0.05]">
+       <div className="absolute inset-0 flex items-center justify-center bg-background [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"></div>
+      <main className="z-10 w-full flex-grow flex flex-col items-center justify-center">
+        <Card className="w-full max-w-md shadow-2xl bg-card/80 backdrop-blur-sm">
+          <CardHeader className="items-center text-center space-y-2">
+            <Icons.logo className="h-12 w-12 text-primary" />
+            <CardTitle className="text-3xl font-bold tracking-tight">
+              Welcome to CampusConnect
+            </CardTitle>
+            <CardDescription>Your integrated education platform.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LoginForm />
+          </CardContent>
+        </Card>
+      </main>
+      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10">
+        <p>
+          Powered by{' '}
+          <span className="font-semibold text-primary">Jello</span>
+        </p>
+         <p>
+          Contact us: <a href="mailto:shanhyder5128@gmail.com" className="underline">shanhyder5128@gmail.com</a> |
+          <a href="tel:+923555984534" className="underline ml-1">+92 355 5984534</a>
+        </p>
+      </footer>
+    </div>
   );
 }

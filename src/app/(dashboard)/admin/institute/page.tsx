@@ -1,3 +1,4 @@
+'use client';
 import {
   Table,
   TableBody,
@@ -9,7 +10,12 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Upload, Building } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useState, useEffect, ChangeEvent } from 'react';
+import Image from 'next/image';
 
 const teachers = [
   { id: 'T01', name: 'Dr. Evelyn Reed', subject: 'Physics', status: 'Active' },
@@ -30,28 +36,94 @@ const courses = [
 ];
 
 export default function InstituteManagementPage() {
+    const [instituteName, setInstituteName] = useState('');
+    const [institutePhoto, setInstitutePhoto] = useState('');
+    const [photoPreview, setPhotoPreview] = useState('');
+
+    useEffect(() => {
+        try {
+            const name = localStorage.getItem('instituteName');
+            const photo = localStorage.getItem('institutePhoto');
+            if (name) setInstituteName(name);
+            if (photo) {
+                setInstitutePhoto(photo);
+                setPhotoPreview(photo);
+            }
+        } catch (error) {
+            console.error('Failed to access localStorage:', error);
+        }
+    }, []);
+
+    const handlePhotoUpload = (e: ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const dataUrl = reader.result as string;
+                setPhotoPreview(dataUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleSave = () => {
+        try {
+            localStorage.setItem('instituteName', instituteName);
+            localStorage.setItem('institutePhoto', photoPreview);
+            alert('Institute details saved!');
+        } catch (error) {
+            console.error('Failed to save to localStorage:', error);
+            alert('Failed to save details.');
+        }
+    };
+
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Institute Management
-          </h1>
-          <p className="text-muted-foreground">
-            A central place to manage all aspects of the institute.
-          </p>
-        </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New
-        </Button>
-      </header>
-
-      <Tabs defaultValue="teachers" className="w-full">
-        <TabsList>
+       <Tabs defaultValue="institute_details" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="institute_details">
+            <Building className="mr-2 h-4 w-4" /> Institute Details
+          </TabsTrigger>
           <TabsTrigger value="teachers">Teachers</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
           <TabsTrigger value="courses">Courses</TabsTrigger>
         </TabsList>
+        <TabsContent value="institute_details">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Institute Details</CardTitle>
+                    <CardDescription>Update your institute's name and photo here.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="institute-name">Institute Name</Label>
+                        <Input id="institute-name" placeholder="e.g., Northwood High" value={instituteName} onChange={(e) => setInstituteName(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="institute-photo">Institute Photo</Label>
+                        <div className="flex items-center gap-4">
+                            {photoPreview ? (
+                                <Image src={photoPreview} alt="Institute Preview" width={80} height={80} className="rounded-md object-cover" />
+                            ) : (
+                                <div className="w-20 h-20 rounded-md bg-muted flex items-center justify-center">
+                                    <Building className="w-10 h-10 text-muted-foreground" />
+                                </div>
+                            )}
+                            <Button asChild variant="outline">
+                                <label htmlFor="photo-upload" className="cursor-pointer">
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    Upload Photo
+                                    <input id="photo-upload" type="file" className="sr-only" accept="image/*" onChange={handlePhotoUpload} />
+                                </label>
+                            </Button>
+                        </div>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button onClick={handleSave}>Save Changes</Button>
+                </CardFooter>
+            </Card>
+        </TabsContent>
         <TabsContent value="teachers">
           <Table>
             <TableHeader>
