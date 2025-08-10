@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -23,7 +24,9 @@ const formSchema = z
     email: z.string().email({ message: 'Please enter a valid email address.' }),
     password: z
       .string()
-      .min(6, { message: 'Password must be at least 6 characters.' }),
+      .min(10, { message: 'Password must be at least 10 characters.' })
+      .max(20, { message: 'Password must be at most 20 characters.' })
+      .regex(/^(?=.*[a-zA-Z])(?=.*[0-9])/, { message: 'Password must be alphanumeric.' }),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
