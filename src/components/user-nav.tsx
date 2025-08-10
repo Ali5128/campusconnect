@@ -36,7 +36,7 @@ export function UserNav() {
     try {
       localStorage.removeItem('userRole');
       localStorage.removeItem('userEmail');
-    } catch (error)
+    } catch (error) {
       console.error('Failed to access localStorage:', error);
     }
     router.push('/');
