@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, GraduationCap, Users } from 'lucide-react';
+import { Lock, Mail, Building } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -15,15 +15,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import type { Role } from '@/lib/types';
 import { useRole } from '@/hooks/use-role';
 
 const formSchema = z.object({
@@ -31,9 +23,9 @@ const formSchema = z.object({
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters.' }),
-  role: z.enum(['admin', 'teacher', 'student', 'parent'], {
-    required_error: 'You need to select a role.',
-  }),
+  instituteCode: z
+    .string()
+    .min(1, { message: 'Institute code is required.' }),
 });
 
 export function LoginForm() {
@@ -46,7 +38,7 @@ export function LoginForm() {
     defaultValues: {
       email: '',
       password: '',
-      role: role || undefined,
+      instituteCode: '',
     },
   });
 
@@ -55,11 +47,19 @@ export function LoginForm() {
     // In a real app, you would call Firebase here.
     toast({
       title: 'Login Successful',
-      description: `Welcome, ${values.role}! Redirecting to your dashboard...`,
+      description: `Welcome! Redirecting to your dashboard...`,
     });
 
+    if (!role) {
+      toast({
+        title: 'Error',
+        description: 'Role not found. Please go back and select your role.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     try {
-      localStorage.setItem('userRole', values.role);
       localStorage.setItem('userEmail', values.email);
     } catch (error) {
       console.error('Failed to access localStorage:', error);
@@ -72,7 +72,7 @@ export function LoginForm() {
     }
 
     // Redirect to the role-based dashboard
-    router.push(`/${values.role}`);
+    router.push(`/${role}`);
   }
 
   return (
@@ -122,39 +122,20 @@ export function LoginForm() {
         />
         <FormField
           control={form.control}
-          name="role"
+          name="instituteCode"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Role</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <FormLabel>Institute Code</FormLabel>
+              <div className="relative">
+                <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select your role" />
-                  </SelectTrigger>
+                  <Input
+                    placeholder="Enter your institute's code"
+                    className="pl-10"
+                    {...field}
+                  />
                 </FormControl>
-                <SelectContent>
-                  <SelectItem value="admin">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4" /> Admin
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="teacher">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="h-4 w-4" /> Teacher
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="student">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4" /> Student
-                    </div>
-                  </SelectItem>
-                   <SelectItem value="parent">
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4" /> Parent
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              </div>
               <FormMessage />
             </FormItem>
           )}

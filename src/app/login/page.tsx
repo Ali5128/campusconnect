@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
 
 export default function LoginPage() {
@@ -22,7 +23,7 @@ export default function LoginPage() {
           <CardHeader className="items-center text-center space-y-2">
             <Icons.logo className="h-12 w-12 text-primary" />
             <CardTitle className="text-3xl font-bold tracking-tight">
-              Login to CampusConnect
+              Login to Classe
             </CardTitle>
             <CardDescription>
               Enter your credentials to access your dashboard.
@@ -31,31 +32,31 @@ export default function LoginPage() {
           <CardContent>
             <LoginForm />
           </CardContent>
+          <CardFooter className="flex-col items-center text-center text-sm text-muted-foreground z-10">
+            <p>
+              Powered by <span className="font-semibold text-primary">Jello</span>
+            </p>
+            {!showContact ? (
+              <Button variant="link" onClick={() => setShowContact(true)}>
+                Contact Us
+              </Button>
+            ) : (
+              <p className="mt-2">
+                <a
+                  href="mailto:shanhyder5128@gmail.com"
+                  className="underline"
+                >
+                  shanhyder5128@gmail.com
+                </a>{' '}
+                |
+                <a href="tel:+923555984534" className="underline ml-1">
+                  +92 355 5984534
+                </a>
+              </p>
+            )}
+          </CardFooter>
         </Card>
       </main>
-      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10">
-        <p>
-          Powered by <span className="font-semibold text-primary">Jello</span>
-        </p>
-        {!showContact ? (
-          <Button variant="link" onClick={() => setShowContact(true)}>
-            Contact Us
-          </Button>
-        ) : (
-          <p>
-            <a
-              href="mailto:shanhyder5128@gmail.com"
-              className="underline"
-            >
-              shanhyder5128@gmail.com
-            </a>{' '}
-            |
-            <a href="tel:+923555984534" className="underline ml-1">
-              +92 355 5984534
-            </a>
-          </p>
-        )}
-      </footer>
     </div>
   );
 }

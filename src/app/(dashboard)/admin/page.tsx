@@ -36,7 +36,7 @@ export default function AdminDashboard() {
       <header>
         <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
         <p className="text-muted-foreground">
-          Oversee and manage the entire CampusConnect platform.
+          Oversee and manage the entire Classe platform.
         </p>
       </header>
 

@@ -10,7 +10,7 @@ const fontBody = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'CampusConnect',
+  title: 'Classe',
   description: 'An integrated platform for modern educational institutions.',
 };
 

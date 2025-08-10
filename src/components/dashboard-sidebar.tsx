@@ -59,7 +59,7 @@ export function DashboardSidebar() {
         <Link href="/" className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-sidebar-primary" />
           <span className="text-lg font-semibold text-sidebar-foreground">
-            CampusConnect
+            Classe
           </span>
         </Link>
       </SidebarHeader>

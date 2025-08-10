@@ -61,7 +61,7 @@ export default function RoleSelectionPage() {
           <CardHeader className="items-center text-center space-y-2">
             <Icons.logo className="h-12 w-12 text-primary" />
             <CardTitle className="text-3xl font-bold tracking-tight">
-              Welcome to CampusConnect
+              Welcome to Classe
             </CardTitle>
             <CardDescription>Please select your role to continue.</CardDescription>
           </CardHeader>

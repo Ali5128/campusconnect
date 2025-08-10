@@ -25,7 +25,7 @@ export default function AdminSignupPage() {
               Admin Signup
             </CardTitle>
             <CardDescription>
-              Create your administrator account for CampusConnect.
+              Create your administrator account for Classe.
             </CardDescription>
           </CardHeader>
           <CardContent>
