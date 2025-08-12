@@ -19,6 +19,7 @@ import {
   Save,
   Phone,
   Home,
+  ClipboardList,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -29,14 +30,14 @@ const studentFeatures = [
   {
     title: 'View Attendance',
     description: 'Check your attendance records for all courses.',
-    href: '#',
+    href: '/student/attendance',
     icon: <CheckCircle className="h-8 w-8" />,
     requiresInfo: true,
   },
   {
     title: 'View Results',
     description: 'See your grades and academic performance.',
-    href: '#',
+    href: '/student/results',
     icon: <BarChart3 className="h-8 w-8" />,
     requiresInfo: true,
   },
@@ -45,6 +46,13 @@ const studentFeatures = [
     description: 'Request leave from your teachers.',
     href: '/student/leave-application',
     icon: <FileText className="h-8 w-8" />,
+    requiresInfo: false,
+  },
+   {
+    title: 'Application Summary',
+    description: 'View your past leave applications.',
+    href: '/student/application-summary',
+    icon: <ClipboardList className="h-8 w-8" />,
     requiresInfo: false,
   },
   {
@@ -203,7 +211,7 @@ export default function StudentDashboard() {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {studentFeatures.map((feature) => (
           <Card
             key={feature.title}
@@ -223,7 +231,7 @@ export default function StudentDashboard() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  disabled={feature.href === '#' || (feature.requiresInfo && !isInfoSet)}
+                  disabled={feature.requiresInfo && !isInfoSet}
                 >
                   {feature.title.includes('Profile')
                     ? 'Go to Profile'

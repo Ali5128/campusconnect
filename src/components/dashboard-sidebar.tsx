@@ -12,6 +12,8 @@ import {
   UserPlus,
   Bell,
   ClipboardList,
+  CheckCircle,
+  BarChart3,
 } from 'lucide-react';
 
 import {
@@ -44,6 +46,8 @@ const teacherNav = [
 const studentNav = [
     { href: '/student', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/profile', icon: User, label: 'Profile' },
+    { href: '/student/attendance', icon: CheckCircle, label: 'Attendance'},
+    { href: '/student/results', icon: BarChart3, label: 'Results'},
     { href: '/student/leave-application', icon: FileText, label: 'Leave Application' },
     { href: '/student/application-summary', icon: ClipboardList, label: 'Application Summary' },
     { href: '/notifications', icon: Bell, label: 'Notifications' },
