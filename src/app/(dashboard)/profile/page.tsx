@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect, useState } from 'react';
-import { Phone, Trash2, Book, Users } from 'lucide-react';
+import { Phone, Trash2, Book, Users, Share2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,12 +38,14 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState('');
   const [subjects, setSubjects] = useState('');
   const [classTeacherInfo, setClassTeacherInfo] = useState('');
+  const [instituteName, setInstituteName] = useState('');
 
   useEffect(() => {
     try {
       const storedEmail = localStorage.getItem('userEmail');
       const storedPhoneKey = role === 'admin' ? 'adminContactNumber' : 'userPhone';
       const storedPhone = localStorage.getItem(storedPhoneKey);
+      const storedInstituteName = localStorage.getItem('instituteName');
 
       if (storedEmail) {
         setEmail(storedEmail);
@@ -57,6 +59,9 @@ export default function ProfilePage() {
       }
       if (storedPhone) {
         setPhone(storedPhone);
+      }
+      if(storedInstituteName) {
+        setInstituteName(storedInstituteName);
       }
 
       if(role === 'teacher') {
@@ -105,8 +110,7 @@ export default function ProfilePage() {
         description: 'Your account has been successfully deleted.',
       });
       router.push('/');
-    } catch (error) {
-      console.error('Failed to delete account:', error);
+    } catch (error)      console.error('Failed to delete account:', error);
       toast({
         title: 'Error',
         description: 'Failed to delete your account.',
@@ -114,6 +118,13 @@ export default function ProfilePage() {
       });
     }
   }
+
+  const handleShare = () => {
+    const subject = `Check out this great app for schools: Classe`;
+    const body = `Hi,\n\nI'm using Classe to manage things at ${instituteName || 'our school'} and I thought you might find it useful.\n\nIt helps with student management, attendance, reporting, and communication between teachers, parents, and students.\n\nYou can check it out here: ${window.location.origin}\n\nBest,`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
 
   return (
     <div className="space-y-6">
@@ -203,6 +214,20 @@ export default function ProfilePage() {
         </CardFooter>
       </Card>
       
+      {(role === 'admin' || role === 'teacher') && (
+        <Card>
+            <CardHeader>
+                <CardTitle>Grow Your Community</CardTitle>
+                <CardDescription>Enjoying Classe? Share it with another school administrator or teacher.</CardDescription>
+            </CardHeader>
+            <CardFooter>
+                <Button variant="outline" onClick={handleShare}>
+                    <Share2 className="mr-2 h-4 w-4" /> Share with a Colleague
+                </Button>
+            </CardFooter>
+        </Card>
+      )}
+
       <Card className="border-destructive">
           <CardHeader>
               <CardTitle className="text-destructive">Delete Account</CardTitle>
@@ -220,8 +245,7 @@ export default function ProfilePage() {
                       <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                       <AlertDialogDescription>
                         This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
+                      </Aler      </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction onClick={handleDeleteAccount}>Continue</AlertDialogAction>
