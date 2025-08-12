@@ -29,6 +29,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 
 // Mock data for previous applications
@@ -102,7 +103,7 @@ export default function ApplicationSummaryPage() {
                                     )}
                                     <div className="text-left">
                                         <p className="font-semibold">Leave Request: {app.duration}</p>
-                                        <p className="text-sm text-muted-foreground">Submitted on: {new Date(app.date).toLocaleDateString()}</p>
+                                        <p className="text-sm text-muted-foreground">Submitted on: {format(new Date(app.date), "PPP")}</p>
                                     </div>
                                 </div>
                                 <Badge
