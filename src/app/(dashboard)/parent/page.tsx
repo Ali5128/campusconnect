@@ -17,7 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BarChart3, CheckCircle, User, UserPlus, Users, Trash2 } from 'lucide-react';
+import { ArrowRight, BarChart3, CheckCircle, User, UserPlus, Users, Trash2, FileText } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,14 +37,20 @@ const parentFeatures = [
   {
     title: "Child's Attendance",
     description: "Track your child's attendance in all classes.",
-    href: '#',
+    href: '/parent/attendance',
     icon: <CheckCircle className="h-8 w-8" />,
   },
   {
     title: "Child's Results",
     description: 'Review your child’s academic performance.',
-    href: '#',
+    href: '/parent/results',
     icon: <BarChart3 className="h-8 w-8" />,
+  },
+  {
+    title: 'Submit Leave Application',
+    description: 'Request leave for your child from their teachers.',
+    href: '/parent/leave-application',
+    icon: <FileText className="h-8 w-8" />,
   },
     {
     title: 'Add Another Child',
@@ -139,7 +145,7 @@ export default function ParentDashboard() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {parentFeatures.map((feature) => (
           <Card key={feature.title} className="flex flex-col transition-transform hover:scale-105 hover:shadow-lg">
             <CardHeader className="flex flex-row items-center gap-4">
@@ -153,7 +159,7 @@ export default function ParentDashboard() {
             </CardHeader>
             <CardContent className="flex-grow flex items-end">
               <Link href={feature.href} className="w-full">
-                <Button variant="outline" className="w-full" disabled={feature.href === '#'}>
+                <Button variant="outline" className="w-full">
                   {feature.title.includes('Profile') ? 'Go to Profile' : 
                    feature.title.includes('Add') ? 'Add Child' : 'View Details'}
                   <ArrowRight className="ml-2 h-4 w-4" />
@@ -166,4 +172,3 @@ export default function ParentDashboard() {
     </div>
   );
 }
-

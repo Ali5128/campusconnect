@@ -57,6 +57,9 @@ const parentNav = [
     { href: '/parent', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/profile', icon: User, label: 'Profile' },
     { href: '/parent/add-child', icon: UserPlus, label: 'Add Child' },
+    { href: '/parent/attendance', icon: CheckCircle, label: "Child's Attendance"},
+    { href: '/parent/results', icon: BarChart3, label: "Child's Results"},
+    { href: '/parent/leave-application', icon: FileText, label: 'Leave Application' },
     { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 
