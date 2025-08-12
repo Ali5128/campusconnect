@@ -35,6 +35,7 @@ const initialNotifications = [
         date: '1 hour ago',
         read: false,
         forRoles: ['teacher', 'admin'],
+        actionTaken: null as 'Approved' | 'Rejected' | null,
     },
     {
         id: 2,
@@ -44,6 +45,7 @@ const initialNotifications = [
         date: '2 days ago',
         read: false,
         forRoles: ['teacher', 'parent'],
+        actionTaken: null,
     },
     {
         id: 3,
@@ -53,6 +55,7 @@ const initialNotifications = [
         date: '3 days ago',
         read: false,
         forRoles: ['student'],
+        actionTaken: null,
     },
     {
         id: 4,
@@ -62,6 +65,7 @@ const initialNotifications = [
         date: '4 days ago',
         read: true,
         forRoles: ['student'],
+        actionTaken: null,
     },
     {
         id: 5,
@@ -71,6 +75,7 @@ const initialNotifications = [
         date: '5 days ago',
         read: false,
         forRoles: ['teacher', 'student', 'parent', 'admin'],
+        actionTaken: null,
     },
     {
         id: 6,
@@ -80,6 +85,7 @@ const initialNotifications = [
         date: '15 mins ago',
         read: false,
         forRoles: ['parent'],
+        actionTaken: null,
     },
     {
         id: 7,
@@ -89,6 +95,7 @@ const initialNotifications = [
         date: '2 hours ago',
         read: false,
         forRoles: ['parent'],
+        actionTaken: null,
     },
 ];
 
@@ -97,7 +104,10 @@ export default function NotificationsPage() {
   const { toast } = useToast();
   const [notifications, setNotifications] = useState(initialNotifications);
 
-  const handleLeaveAction = (status: 'Approved' | 'Rejected') => {
+  const handleLeaveAction = (id: number, status: 'Approved' | 'Rejected') => {
+    setNotifications(notifications.map(n => 
+        n.id === id ? { ...n, actionTaken: status } : n
+    ));
     toast({
         title: `Leave Request ${status}`,
         description: `The student's leave request has been ${status.toLowerCase()}.`,
@@ -156,14 +166,23 @@ export default function NotificationsPage() {
                  <div className="pl-8 pt-2 flex items-center gap-2">
                     {notification.type === 'leave_request' && (role === 'teacher' || role === 'admin') && (
                         <>
-                            <Button variant="outline" size="sm" onClick={() => handleLeaveAction('Approved')}>
-                                <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
-                                Approve
-                            </Button>
-                            <Button variant="outline" size="sm" onClick={() => handleLeaveAction('Rejected')}>
-                                <XCircle className="mr-2 h-4 w-4 text-red-500" />
-                                Reject
-                            </Button>
+                           {!notification.actionTaken ? (
+                                <>
+                                    <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Approved')}>
+                                        <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                                        Approve
+                                    </Button>
+                                    <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Rejected')}>
+                                        <XCircle className="mr-2 h-4 w-4 text-red-500" />
+                                        Reject
+                                    </Button>
+                                </>
+                            ) : (
+                                 <Button variant="outline" size="sm" disabled>
+                                    {notification.actionTaken === 'Approved' ? <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> : <XCircle className="mr-2 h-4 w-4 text-red-500" />}
+                                    {notification.actionTaken}
+                                </Button>
+                            )}
                         </>
                     )}
                      {(role === 'student' || role === 'parent') && (
