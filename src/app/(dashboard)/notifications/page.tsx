@@ -72,6 +72,24 @@ const initialNotifications = [
         read: false,
         forRoles: ['teacher', 'student', 'parent', 'admin'],
     },
+    {
+        id: 6,
+        type: 'child_absent',
+        title: 'Absence Alert: Alex Johnson',
+        description: 'Your child, Alex Johnson, was marked absent today, Oct 26, 2024.',
+        date: '15 mins ago',
+        read: false,
+        forRoles: ['parent'],
+    },
+    {
+        id: 7,
+        type: 'child_leave_submitted',
+        title: 'Leave Request Submitted for Sarah Doe',
+        description: 'A new leave application has been submitted for your child, Sarah Doe, for the dates Dec 20 - Dec 22.',
+        date: '2 hours ago',
+        read: false,
+        forRoles: ['parent'],
+    },
 ];
 
 export default function NotificationsPage() {
@@ -148,7 +166,7 @@ export default function NotificationsPage() {
                             </Button>
                         </>
                     )}
-                     {role === 'student' && (
+                     {(role === 'student' || role === 'parent') && (
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
                                 <Button variant="destructive" size="sm">

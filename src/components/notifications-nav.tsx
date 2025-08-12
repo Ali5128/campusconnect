@@ -18,6 +18,11 @@ import Link from 'next/link';
 // Mock data for notifications
 const notifications = [
     {
+        title: 'Absence Alert: Alex Johnson',
+        description: 'Your child was marked absent today.',
+        read: false,
+    },
+    {
         title: 'Parent-Teacher Meeting',
         description: 'Scheduled for this Friday at 3:00 PM.',
         read: false,
@@ -25,11 +30,11 @@ const notifications = [
     {
         title: 'Holiday Announcement',
         description: 'The institute will be closed for the winter break.',
-        read: false,
+        read: true,
     },
     {
-        title: 'Report Cards Published',
-        description: 'Your child\'s report card is now available.',
+        title: 'Leave Request Approved',
+        description: 'Your leave request for your child has been approved.',
         read: true,
     }
 ]
