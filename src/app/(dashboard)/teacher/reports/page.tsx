@@ -29,6 +29,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { format, subMonths, getDaysInMonth } from 'date-fns';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 // Mock Data Generation
 const studentNames = [
@@ -132,29 +133,11 @@ export default function ReportsPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                  <div>
                     <Label htmlFor="attendance-class">Class</Label>
-                    <Select value={attendanceClass} onValueChange={setAttendanceClass}>
-                        <SelectTrigger id="attendance-class">
-                        <SelectValue placeholder="Select class" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="10th">10th</SelectItem>
-                        <SelectItem value="11th">11th</SelectItem>
-                        <SelectItem value="12th">12th</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Input id="attendance-class" placeholder="e.g., 10th" value={attendanceClass} onChange={(e) => setAttendanceClass(e.target.value)} />
                 </div>
                  <div>
                     <Label htmlFor="attendance-section">Section</Label>
-                    <Select value={attendanceSection} onValueChange={setAttendanceSection}>
-                        <SelectTrigger id="attendance-section">
-                        <SelectValue placeholder="Select section" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="A">A</SelectItem>
-                        <SelectItem value="B">B</SelectItem>
-                        <SelectItem value="C">C</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Input id="attendance-section" placeholder="e.g., A" value={attendanceSection} onChange={(e) => setAttendanceSection(e.target.value)} />
                 </div>
                 <div>
                     <Label htmlFor="attendance-month">Month</Label>
@@ -224,29 +207,11 @@ export default function ReportsPage() {
              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div>
                     <Label htmlFor="results-class">Class</Label>
-                    <Select value={resultsClass} onValueChange={setResultsClass}>
-                        <SelectTrigger id="results-class">
-                        <SelectValue placeholder="Select class" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="10th">10th</SelectItem>
-                        <SelectItem value="11th">11th</SelectItem>
-                        <SelectItem value="12th">12th</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Input id="results-class" placeholder="e.g., 10th" value={resultsClass} onChange={(e) => setResultsClass(e.target.value)} />
                 </div>
                  <div>
                     <Label htmlFor="results-section">Section</Label>
-                    <Select value={resultsSection} onValueChange={setResultsSection}>
-                        <SelectTrigger id="results-section">
-                        <SelectValue placeholder="Select section" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="A">A</SelectItem>
-                        <SelectItem value="B">B</SelectItem>
-                        <SelectItem value="C">C</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Input id="results-section" placeholder="e.g., A" value={resultsSection} onChange={(e) => setResultsSection(e.target.value)} />
                 </div>
                  <div>
                     <Label htmlFor="results-month">Month</Label>
