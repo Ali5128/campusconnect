@@ -16,6 +16,7 @@ import {
   BarChart3,
   Users,
   CheckSquare,
+  Send,
 } from 'lucide-react';
 
 import {
@@ -37,6 +38,7 @@ const adminNav = [
   { href: '/admin/users', icon: Users, label: 'User Management' },
   { href: '/admin/suggestions', icon: BrainCircuit, label: 'Smart Suggestions' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
+  { href: '/send-notification', icon: Send, label: 'Send Notification' },
 ];
 
 const teacherNav = [
@@ -46,6 +48,7 @@ const teacherNav = [
   { href: '/teacher/students', icon: Users, label: 'Student Management' },
   { href: '/teacher/reports', icon: FileText, label: 'Reports' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
+  { href: '/send-notification', icon: Send, label: 'Send Notification' },
 ];
 
 const studentNav = [
