@@ -1,0 +1,3 @@
+This file was created to help you find your project's directory on your computer.
+
+Right-click on this file in your search results and choose "Open file location" to navigate to your project folder.
