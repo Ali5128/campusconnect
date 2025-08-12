@@ -43,18 +43,18 @@ export default function AdminSignupPage() {
             Contact Us
           </Button>
         ) : (
-          <p>
+          <div className="mt-2">
             <a
               href="mailto:shanhyder5128@gmail.com"
               className="underline"
             >
               shanhyder5128@gmail.com
-            </a>{' '}
-            |
-            <a href="tel:+923555984534" className="underline ml-1">
+            </a>
+            <span className="mx-2">|</span>
+            <a href="tel:+923555984534" className="underline">
               +92 355 5984534
             </a>
-          </p>
+          </div>
         )}
       </footer>
     </div>
