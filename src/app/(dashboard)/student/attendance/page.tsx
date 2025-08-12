@@ -24,7 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Plane } from 'lucide-react';
 import { format, subMonths, getDaysInMonth } from 'date-fns';
 
 const generateMockAttendance = (date: Date) => {
@@ -35,7 +35,14 @@ const generateMockAttendance = (date: Date) => {
         // Make weekends absent
         if(day.getDay() === 0 || day.getDay() === 6) continue;
 
-        const status = Math.random() > 0.1 ? 'Present' : 'Absent';
+        let status = 'Present';
+        const random = Math.random();
+        if (random < 0.1) {
+            status = 'Absent';
+        } else if (random < 0.15) {
+            status = 'Leave';
+        }
+
         attendance.push({
             date: format(day, 'yyyy-MM-dd'),
             status: status
@@ -56,6 +63,24 @@ export default function AttendancePage() {
     const totalDays = dataToShow.length;
     const presentDays = dataToShow.filter(d => d.status === 'Present').length;
     const attendancePercentage = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(1) : 0;
+    
+    const getVariant = (status: string) => {
+        if (status === 'Present') return 'default';
+        if (status === 'Absent') return 'destructive';
+        return 'secondary';
+    }
+
+    const getIcon = (status: string) => {
+        if (status === 'Present') return <CheckCircle className="h-4 w-4"/>;
+        if (status === 'Absent') return <XCircle className="h-4 w-4"/>;
+        return <Plane className="h-4 w-4"/>
+    }
+
+    const getStatusText = (status: string) => {
+        if (status === 'Leave') return 'On Leave';
+        return status;
+    }
+
 
   return (
     <div className="space-y-6">
@@ -97,11 +122,11 @@ export default function AttendancePage() {
                  <TableBody>
                    {dataToShow.map((day) => (
                        <TableRow key={day.date}>
-                           <TableCell>{format(new Date(day.date), 'PPP')}</TableCell>
+                           <TableCell>{format(new Date(`${day.date}T00:00:00`), 'PPP')}</TableCell>
                            <TableCell className="text-right">
-                               <Badge variant={day.status === 'Present' ? 'default' : 'destructive'} className="flex items-center gap-1 w-24 justify-center ml-auto">
-                                   {day.status === 'Present' ? <CheckCircle className="h-4 w-4"/> : <XCircle className="h-4 w-4"/>}
-                                   {day.status}
+                               <Badge variant={getVariant(day.status)} className="flex items-center gap-1 w-28 justify-center ml-auto">
+                                   {getIcon(day.status)}
+                                   {getStatusText(day.status)}
                                </Badge>
                            </TableCell>
                        </TableRow>

@@ -24,7 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { CheckSquare, AlertTriangle, BookUser, Send } from 'lucide-react';
+import { CheckSquare, AlertTriangle, BookUser, Send, Plane } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +35,9 @@ const studentNames = [
     'James Hernandez', 'Charlotte Lopez', 'Benjamin Gonzalez', 'Amelia Wilson', 'Lucas Anderson'
 ];
 
+// Simulate one student having an approved leave
+const studentOnLeave = 'Olivia Johnson';
+
 const generateStudents = (className: string, section: string) => {
     return studentNames.map((name, i) => ({
         id: `S${100 + i}`,
@@ -42,7 +45,7 @@ const generateStudents = (className: string, section: string) => {
         name: name,
         class: className,
         section: section,
-        status: 'Pending' as 'Present' | 'Absent' | 'Pending',
+        status: name === studentOnLeave ? 'Leave' : 'Pending' as 'Present' | 'Absent' | 'Pending' | 'Leave',
     }));
 }
 type Student = ReturnType<typeof generateStudents>[0];
@@ -164,7 +167,7 @@ export default function TakeAttendancePage() {
                   <CardDescription>
                       {isSubmitted 
                         ? 'Attendance has already been submitted for this class today.'
-                        : 'Select "Present" or "Absent" for each student.'
+                        : 'Select "Present" or "Absent" for each student. Approved leaves are marked automatically.'
                       }
                   </CardDescription>
               </CardHeader>
@@ -183,13 +186,14 @@ export default function TakeAttendancePage() {
                                   <TableCell>{student.roll}</TableCell>
                                   <TableCell className="font-medium">{student.name}</TableCell>
                                   <TableCell className="text-right">
-                                      {isSubmitted ? (
-                                        <Badge variant={student.status === 'Present' ? 'default' : 'destructive'}>{student.status}</Badge>
+                                      {isSubmitted || student.status === 'Leave' ? (
+                                        <Badge variant={student.status === 'Present' ? 'default' : student.status === 'Absent' ? 'destructive' : 'secondary'}>{student.status}</Badge>
                                       ) : (
                                         <RadioGroup 
                                             defaultValue="pending" 
                                             className="justify-end"
                                             onValueChange={(value: 'Present' | 'Absent') => handleStatusChange(student.id, value)}
+                                            disabled={student.status === 'Leave'}
                                         >
                                             <div className="flex items-center space-x-2">
                                                 <RadioGroupItem value="Present" id={`present-${student.id}`} />
