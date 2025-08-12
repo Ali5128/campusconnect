@@ -35,9 +35,6 @@ export default function AdminSignupPage() {
         </Card>
       </main>
       <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10">
-        <p>
-          Powered by <span className="font-semibold text-primary">Jello</span>
-        </p>
         {!showContact ? (
           <Button variant="link" onClick={() => setShowContact(true)}>
             Contact Us
