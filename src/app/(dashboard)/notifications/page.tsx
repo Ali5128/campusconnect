@@ -164,49 +164,44 @@ export default function NotificationsPage() {
                     </div>
                  </div>
                  <div className="pl-8 pt-2 flex items-center gap-2">
-                    {notification.type === 'leave_request' && (role === 'teacher' || role === 'admin') && (
+                    {notification.type === 'leave_request' && (role === 'teacher' || role === 'admin') && !notification.actionTaken ? (
                         <>
-                           {!notification.actionTaken ? (
-                                <>
-                                    <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Approved')}>
-                                        <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
-                                        Approve
-                                    </Button>
-                                    <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Rejected')}>
-                                        <XCircle className="mr-2 h-4 w-4 text-red-500" />
-                                        Reject
-                                    </Button>
-                                </>
-                            ) : (
-                                 <Button variant="outline" size="sm" disabled>
-                                    {notification.actionTaken === 'Approved' ? <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> : <XCircle className="mr-2 h-4 w-4 text-red-500" />}
-                                    {notification.actionTaken}
-                                </Button>
-                            )}
+                            <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Approved')}>
+                                <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                                Approve
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={() => handleLeaveAction(notification.id, 'Rejected')}>
+                                <XCircle className="mr-2 h-4 w-4 text-red-500" />
+                                Reject
+                            </Button>
                         </>
-                    )}
-                     {(role === 'student' || role === 'parent') && (
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="sm">
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    Delete
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This will permanently delete this notification.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(notification.id)}>Delete</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    )}
+                    ) : notification.actionTaken ? (
+                         <Button variant="outline" size="sm" disabled>
+                            {notification.actionTaken === 'Approved' ? <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> : <XCircle className="mr-2 h-4 w-4 text-red-500" />}
+                            {notification.actionTaken}
+                        </Button>
+                    ) : null}
+
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="sm">
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This will permanently delete this notification.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(notification.id)}>Delete</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                  </div>
                </li>
             )) : (
