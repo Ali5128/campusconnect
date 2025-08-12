@@ -26,25 +26,30 @@ import type { Role } from '@/lib/types';
 
 const adminNav = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/profile', icon: User, label: 'Profile' },
   { href: '/admin/institute', icon: Settings, label: 'Institute Management' },
   { href: '/admin/suggestions', icon: BrainCircuit, label: 'Smart Suggestions' },
+  { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 
 const teacherNav = [
   { href: '/teacher', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/profile', icon: User, label: 'Profile' },
   { href: '/teacher/reports', icon: FileText, label: 'Reports' },
+  { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 
-const studentNav = [{ href: '/student', icon: LayoutDashboard, label: 'Dashboard' }];
+const studentNav = [
+    { href: '/student', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/profile', icon: User, label: 'Profile' },
+    { href: '/notifications', icon: Bell, label: 'Notifications' },
+];
 
 const parentNav = [
     { href: '/parent', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/profile', icon: User, label: 'Profile' },
     { href: '/parent/add-child', icon: UserPlus, label: 'Add Child' },
-];
-
-const commonNav = [
     { href: '/notifications', icon: Bell, label: 'Notifications' },
-    { href: '/profile', icon: User, label: 'Profile' }
 ];
 
 const navItems: Record<Role, typeof adminNav> = {
@@ -59,7 +64,6 @@ export function DashboardSidebar() {
   const role = useRole();
 
   const currentNav = role ? navItems[role] : [];
-  const allNav = [...currentNav, ...commonNav];
 
   return (
     <Sidebar>
@@ -73,7 +77,7 @@ export function DashboardSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {allNav.map((item) => (
+          {currentNav.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
