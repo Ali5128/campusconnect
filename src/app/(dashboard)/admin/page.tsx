@@ -7,7 +7,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Settings, BrainCircuit, User } from 'lucide-react';
+import { ArrowRight, Settings, BrainCircuit, User, Users } from 'lucide-react';
 
 const adminFeatures = [
   {
@@ -15,6 +15,12 @@ const adminFeatures = [
     description: 'Manage teachers, students, and courses.',
     href: '/admin/institute',
     icon: <Settings className="h-8 w-8" />,
+  },
+  {
+    title: 'User Management',
+    description: 'View and manage all platform users.',
+    href: '/admin/users',
+    icon: <Users className="h-8 w-8" />,
   },
   {
     title: 'Smart Suggestions',

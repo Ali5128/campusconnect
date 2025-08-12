@@ -14,6 +14,7 @@ import {
   ClipboardList,
   CheckCircle,
   BarChart3,
+  Users,
 } from 'lucide-react';
 
 import {
@@ -32,6 +33,7 @@ const adminNav = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/profile', icon: User, label: 'Profile' },
   { href: '/admin/institute', icon: Settings, label: 'Institute Management' },
+  { href: '/admin/users', icon: Users, label: 'User Management' },
   { href: '/admin/suggestions', icon: BrainCircuit, label: 'Smart Suggestions' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
