@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -10,6 +11,7 @@ import {
   User,
   UserPlus,
   Bell,
+  ClipboardList,
 } from 'lucide-react';
 
 import {
@@ -43,6 +45,7 @@ const studentNav = [
     { href: '/student', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/profile', icon: User, label: 'Profile' },
     { href: '/student/leave-application', icon: FileText, label: 'Leave Application' },
+    { href: '/student/application-summary', icon: ClipboardList, label: 'Application Summary' },
     { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 
