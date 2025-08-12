@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect, useState } from 'react';
-import { Phone, Trash2 } from 'lucide-react';
+import { Phone, Trash2, Book, Users } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +36,8 @@ export default function ProfilePage() {
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [subjects, setSubjects] = useState('');
+  const [classTeacherInfo, setClassTeacherInfo] = useState('');
 
   useEffect(() => {
     try {
@@ -54,14 +56,25 @@ export default function ProfilePage() {
       if (storedPhone) {
         setPhone(storedPhone);
       }
+
+      if(role === 'teacher') {
+        const storedSubjects = localStorage.getItem('teacherSubjects');
+        const storedClassTeacherInfo = localStorage.getItem('teacherClassTeacherInfo');
+        if (storedSubjects) setSubjects(storedSubjects);
+        if (storedClassTeacherInfo) setClassTeacherInfo(storedClassTeacherInfo);
+      }
     } catch (error) {
       console.error('Failed to access localStorage:', error);
     }
-  }, []);
+  }, [role]);
 
   const handleSaveChanges = () => {
     try {
       localStorage.setItem('userPhone', phone);
+       if (role === 'teacher') {
+        localStorage.setItem('teacherSubjects', subjects);
+        localStorage.setItem('teacherClassTeacherInfo', classTeacherInfo);
+      }
       toast({
         title: 'Changes Saved!',
         description: 'Your profile has been updated successfully.',
@@ -121,7 +134,7 @@ export default function ProfilePage() {
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" defaultValue={email} readOnly />
           </div>
-          {role === 'parent' && (
+          {(role === 'parent' || role === 'teacher') && (
             <div className="space-y-2">
               <Label htmlFor="phone">Contact Number</Label>
               <div className="relative">
@@ -136,6 +149,36 @@ export default function ProfilePage() {
                 />
               </div>
             </div>
+          )}
+          {role === 'teacher' && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="subjects">Teaching Subjects</Label>
+                 <div className="relative">
+                  <Book className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="subjects"
+                    placeholder="e.g., Physics, Mathematics"
+                    value={subjects}
+                    onChange={(e) => setSubjects(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="classTeacherInfo">Class Teacher Of</Label>
+                <div className="relative">
+                  <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="classTeacherInfo"
+                    placeholder="e.g., Class 7, Section A"
+                    value={classTeacherInfo}
+                    onChange={(e) => setClassTeacherInfo(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+            </>
           )}
           <div className="space-y-2">
             <Label htmlFor="role">Role</Label>
