@@ -15,7 +15,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Award, School } from 'lucide-react';
 
 const resultsData = [
     { subject: 'Physics', marks: 85, grade: 'A' },
@@ -35,6 +35,8 @@ export default function ResultsPage() {
         if (overallPercentage >= 60) return 'B';
         return 'C';
     }
+    const classPosition = 3; // Mock Data
+    const institutePosition = 12; // Mock Data
 
 
   return (
@@ -55,6 +57,28 @@ export default function ResultsPage() {
             <CardDescription>Here is a breakdown of your marks by subject.</CardDescription>
         </CardHeader>
         <CardContent>
+            <div className="grid gap-4 md:grid-cols-2 mb-6">
+                 <Card className="bg-muted/50">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-base font-medium">Class Position</CardTitle>
+                        <Award className="h-5 w-5 text-muted-foreground"/>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">#{classPosition}</div>
+                        <p className="text-xs text-muted-foreground">in your class of 35 students</p>
+                    </CardContent>
+                </Card>
+                 <Card className="bg-muted/50">
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-base font-medium">Institute Position</CardTitle>
+                        <School className="h-5 w-5 text-muted-foreground"/>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">#{institutePosition}</div>
+                        <p className="text-xs text-muted-foreground">out of 450 students</p>
+                    </CardContent>
+                </Card>
+            </div>
             <Table>
                 <TableHeader>
                     <TableRow>
