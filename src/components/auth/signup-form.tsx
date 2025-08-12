@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, Shield } from 'lucide-react';
+import { Lock, Mail, Building } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -17,10 +17,15 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link';
 
 const formSchema = z
   .object({
+    instituteName: z
+      .string()
+      .min(1, { message: 'Institute name is required.' }),
+    instituteCode: z
+      .string()
+      .min(10, { message: 'Institute code must be at least 10 characters.' }),
     email: z.string().email({ message: 'Please enter a valid email address.' }),
     password: z
       .string()
@@ -41,6 +46,8 @@ export function SignupForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      instituteName: '',
+      instituteCode: '',
       email: '',
       password: '',
       confirmPassword: '',
@@ -48,7 +55,7 @@ export function SignupForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate Firebase authentication
+    // Simulate Firebase authentication & checking for unique institute code
     toast({
       title: 'Signup Successful',
       description: 'Welcome! Redirecting to your dashboard...',
@@ -57,6 +64,9 @@ export function SignupForm() {
     try {
       localStorage.setItem('userRole', 'admin');
       localStorage.setItem('userEmail', values.email);
+      localStorage.setItem('instituteName', values.instituteName);
+      // In a real app, you would also save the instituteCode,
+      // likely in your database.
     } catch (error) {
       console.error('Failed to access localStorage:', error);
       toast({
@@ -76,10 +86,50 @@ export function SignupForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
+          name="instituteName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Institute Name</FormLabel>
+              <div className="relative">
+                <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <FormControl>
+                  <Input
+                    placeholder="e.g., Northwood High"
+                    className="pl-10"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="instituteCode"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Institute Code</FormLabel>
+              <div className="relative">
+                <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <FormControl>
+                  <Input
+                    placeholder="Enter a unique 10-character code"
+                    className="pl-10"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Admin Email</FormLabel>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <FormControl>
