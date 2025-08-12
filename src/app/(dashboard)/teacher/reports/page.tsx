@@ -60,22 +60,20 @@ type AttendanceRecord = { student: string; date: string; status: 'Present' | 'Ab
 type ResultRecord = { id: string; name: string; marks: number; grade: string };
 
 export default function ReportsPage() {
-    const [attendanceCourse, setAttendanceCourse] = useState('');
     const [attendanceMonth, setAttendanceMonth] = useState('');
-    const [resultsCourse, setResultsCourse] = useState('');
     const [resultsMonth, setResultsMonth] = useState('');
 
     const [attendancePreviewData, setAttendancePreviewData] = useState<AttendanceRecord[] | null>(null);
     const [resultsPreviewData, setResultsPreviewData] = useState<ResultRecord[] | null>(null);
 
     const handlePreviewAttendance = () => {
-        if (!attendanceCourse || !attendanceMonth) return;
+        if (!attendanceMonth) return;
         const date = attendanceMonth === 'current' ? new Date() : subMonths(new Date(), 1);
         setAttendancePreviewData(generateMockAttendance(date, 15)); // Mock 15 students
     }
 
     const handlePreviewResults = () => {
-        if (!resultsCourse || !resultsMonth) return;
+        if (!resultsMonth) return;
         setResultsPreviewData(generateMockResults(15));
     }
 
@@ -94,25 +92,11 @@ export default function ReportsPage() {
           <CardHeader>
             <CardTitle>Attendance Report</CardTitle>
             <CardDescription>
-              Generate a report of student attendance for a specific course and
-              month.
+              Generate a report of student attendance for a specific month.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                 <div>
-                    <label htmlFor="course-select-attendance" className="text-sm font-medium">Course</label>
-                    <Select value={attendanceCourse} onValueChange={setAttendanceCourse}>
-                        <SelectTrigger id="course-select-attendance">
-                        <SelectValue placeholder="Select a course" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="C101">Quantum Mechanics</SelectItem>
-                        <SelectItem value="C102">Calculus II</SelectItem>
-                        <SelectItem value="C103">World War II</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label htmlFor="period-select-attendance" className="text-sm font-medium">Month</label>
                     <Select value={attendanceMonth} onValueChange={setAttendanceMonth}>
@@ -134,7 +118,7 @@ export default function ReportsPage() {
             </div>
              {attendancePreviewData && (
                 <div className="mt-4 border rounded-lg p-4 max-h-96 overflow-y-auto">
-                    <h3 className="font-bold mb-2">Attendance Preview for {attendanceCourse} - {format(attendanceMonth === 'current' ? new Date() : subMonths(new Date(), 1), 'MMMM yyyy')}</h3>
+                    <h3 className="font-bold mb-2">Attendance Preview for {format(attendanceMonth === 'current' ? new Date() : subMonths(new Date(), 1), 'MMMM yyyy')}</h3>
                      <Table>
                         <TableHeader>
                             <TableRow>
@@ -170,24 +154,11 @@ export default function ReportsPage() {
           <CardHeader>
             <CardTitle>Results Report</CardTitle>
             <CardDescription>
-              Generate a report of student results for a specific course and month.
+              Generate a report of student results for a specific month.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                    <label htmlFor="course-select-results" className="text-sm font-medium">Course</label>
-                    <Select value={resultsCourse} onValueChange={setResultsCourse}>
-                        <SelectTrigger id="course-select-results">
-                        <SelectValue placeholder="Select a course" />
-                        </SelectTrigger>
-                        <SelectContent>
-                        <SelectItem value="C101">Quantum Mechanics</SelectItem>
-                        <SelectItem value="C102">Calculus II</SelectItem>
-                        <SelectItem value="C103">World War II</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
                     <label htmlFor="exam-select-results" className="text-sm font-medium">Month</label>
                     <Select value={resultsMonth} onValueChange={setResultsMonth}>
@@ -210,7 +181,7 @@ export default function ReportsPage() {
             </div>
               {resultsPreviewData && (
                 <div className="mt-4 border rounded-lg p-4 max-h-96 overflow-y-auto">
-                    <h3 className="font-bold mb-2">Results Preview for {resultsCourse}</h3>
+                    <h3 className="font-bold mb-2">Results Preview</h3>
                     <Table>
                         <TableHeader>
                             <TableRow>
