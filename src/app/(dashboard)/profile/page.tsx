@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRole } from '@/hooks/use-role';
@@ -13,10 +14,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useEffect, useState } from 'react';
-import { Phone } from 'lucide-react';
+import { Phone, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function ProfilePage() {
   const role = useRole();
+  const { toast } = useToast();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -28,7 +44,12 @@ export default function ProfilePage() {
       if (storedEmail) {
         setEmail(storedEmail);
         // Simple name generation from email for demo
-        setName(storedEmail.split('@')[0].replace('.', ' ').replace(/(^\w|\s\w)/g, m => m.toUpperCase()));
+        setName(
+          storedEmail
+            .split('@')[0]
+            .replace('.', ' ')
+            .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase())
+        );
       }
       if (storedPhone) {
         setPhone(storedPhone);
@@ -40,11 +61,37 @@ export default function ProfilePage() {
 
   const handleSaveChanges = () => {
     try {
-        localStorage.setItem('userPhone', phone);
-        alert('Changes saved!');
+      localStorage.setItem('userPhone', phone);
+      toast({
+        title: 'Changes Saved!',
+        description: 'Your profile has been updated successfully.',
+      });
     } catch (error) {
-        console.error('Failed to save to localStorage:', error);
-        alert('Failed to save changes.');
+      console.error('Failed to save to localStorage:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to save changes.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleDeleteAccount = () => {
+     try {
+      // Simulate account deletion
+      localStorage.clear();
+      toast({
+        title: 'Account Deleted',
+        description: 'Your account has been successfully deleted.',
+      });
+      router.push('/');
+    } catch (error) {
+      console.error('Failed to delete account:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to delete your account.',
+        variant: 'destructive',
+      });
     }
   }
 
@@ -61,7 +108,8 @@ export default function ProfilePage() {
         <CardHeader>
           <CardTitle>Profile Details</CardTitle>
           <CardDescription>
-            This is your public display name, email address, and contact information.
+            This is your public display name, email address, and contact
+            information.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -73,23 +121,64 @@ export default function ProfilePage() {
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" defaultValue={email} readOnly />
           </div>
-           {role === 'parent' && (
+          {role === 'parent' && (
             <div className="space-y-2">
               <Label htmlFor="phone">Contact Number</Label>
               <div className="relative">
-                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="phone" type="tel" placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} className="pl-10" />
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="Your phone number"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="pl-10"
+                />
               </div>
             </div>
           )}
           <div className="space-y-2">
             <Label htmlFor="role">Role</Label>
-            <Input id="role" defaultValue={role ? role.charAt(0).toUpperCase() + role.slice(1) : ''} readOnly />
+            <Input
+              id="role"
+              defaultValue={
+                role ? role.charAt(0).toUpperCase() + role.slice(1) : ''
+              }
+              readOnly
+            />
           </div>
         </CardContent>
         <CardFooter>
           <Button onClick={handleSaveChanges}>Save Changes</Button>
         </CardFooter>
+      </Card>
+      
+      <Card className="border-destructive">
+          <CardHeader>
+              <CardTitle className="text-destructive">Delete Account</CardTitle>
+              <CardDescription>Permanently delete your account and all associated data. This action cannot be undone.</CardDescription>
+          </CardHeader>
+          <CardFooter>
+               <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                        <Trash2 className="mr-2 h-4 w-4" /> Delete My Account
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDeleteAccount}>Continue</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+          </CardFooter>
       </Card>
     </div>
   );

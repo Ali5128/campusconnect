@@ -1,3 +1,5 @@
+
+'use client';
 import Link from 'next/link';
 import {
   Card,
@@ -15,7 +17,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BarChart3, CheckCircle, User, UserPlus, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, CheckCircle, User, UserPlus, Users, Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+
 
 const parentFeatures = [
   {
@@ -44,12 +60,24 @@ const parentFeatures = [
   },
 ];
 
-const children = [
+const initialChildren = [
     { name: 'Alex Johnson', class: '10th', roll: 'S001', institute: 'Northwood High' },
     { name: 'Mia Williams', class: '8th', roll: 'S015', institute: 'Oakwood Middle' },
 ]
 
 export default function ParentDashboard() {
+  const { toast } = useToast();
+  const [children, setChildren] = useState(initialChildren);
+
+  const handleDeleteChild = (roll: string) => {
+    // Simulate API call to delete child
+    setChildren(children.filter(child => child.roll !== roll));
+    toast({
+        title: 'Child Removed',
+        description: 'The child has been removed from your dashboard.',
+    });
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -62,7 +90,7 @@ export default function ParentDashboard() {
       <Card>
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6"/> Your Children</CardTitle>
-            <CardDescription>Select a child to view their details.</CardDescription>
+            <CardDescription>Select a child to view their details or remove them from your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
              <Table>
@@ -72,7 +100,7 @@ export default function ParentDashboard() {
                 <TableHead>Class</TableHead>
                 <TableHead>Roll No.</TableHead>
                 <TableHead>Institute</TableHead>
-                <TableHead></TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -82,8 +110,27 @@ export default function ParentDashboard() {
                   <TableCell>{child.class}</TableCell>
                   <TableCell>{child.roll}</TableCell>
                   <TableCell>{child.institute}</TableCell>
-                   <TableCell className="text-right">
+                   <TableCell className="text-right space-x-2">
                     <Button variant="outline" size="sm">View Dashboard</Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                         <Button variant="destructive" size="icon">
+                           <Trash2 className="h-4 w-4" />
+                         </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will remove {child.name} from your dashboard. This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteChild(child.roll)}>Remove</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}
@@ -119,3 +166,4 @@ export default function ParentDashboard() {
     </div>
   );
 }
+
