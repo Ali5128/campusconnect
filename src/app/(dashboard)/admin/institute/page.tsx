@@ -11,7 +11,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Upload, Building, Edit, Trash2, CheckSquare, Settings } from 'lucide-react';
+import { PlusCircle, Upload, Building, Edit, Trash2, CheckSquare, Settings, BookOpen } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -105,6 +105,7 @@ export default function InstituteManagementPage() {
           </TabsTrigger>
           <TabsTrigger value="teachers">Teachers</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
+           <TabsTrigger value="courses"><BookOpen className="mr-2 h-4 w-4"/> Courses</TabsTrigger>
           <TabsTrigger value="attendance"><CheckSquare className="mr-2 h-4 w-4" /> Attendance</TabsTrigger>
         </TabsList>
         <TabsContent value="institute_details">
@@ -248,6 +249,46 @@ export default function InstituteManagementPage() {
                                 {student.status}
                                 </Badge>
                             </TableCell>
+                            <TableCell className="text-right space-x-2">
+                                <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>
+                                <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                            </TableCell>
+                            </TableRow>
+                        ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </TabsContent>
+         <TabsContent value="courses">
+            <Card>
+                <CardHeader>
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <CardTitle>Course Management</CardTitle>
+                            <CardDescription>Manage academic courses offered by the institute.</CardDescription>
+                        </div>
+                        <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Course</Button>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>ID</TableHead>
+                                <TableHead>Course Name</TableHead>
+                                <TableHead>Assigned Teacher</TableHead>
+                                <TableHead>Enrolled Students</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {courses.map((course) => (
+                            <TableRow key={course.id}>
+                            <TableCell>{course.id}</TableCell>
+                            <TableCell className="font-medium">{course.name}</TableCell>
+                            <TableCell>{course.teacher}</TableCell>
+                            <TableCell>{course.students}</TableCell>
                             <TableCell className="text-right space-x-2">
                                 <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>
                                 <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
