@@ -10,7 +10,9 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function AdminSignupPage() {
     const [showContact, setShowContact] = useState(false);
@@ -32,29 +34,35 @@ export default function AdminSignupPage() {
           <CardContent>
             <SignupForm />
           </CardContent>
+          <CardFooter className="flex-col items-center text-center text-sm text-muted-foreground z-10 gap-2">
+             <div className="text-center text-sm text-muted-foreground">
+                Already have an account?{' '}
+                <Link href="/login" className="font-semibold text-primary hover:underline">
+                    Login
+                </Link>
+            </div>
+            {!showContact ? (
+              <Button variant="link" onClick={() => setShowContact(true)} className="p-0 h-auto">
+                Contact Us
+              </Button>
+            ) : (
+              <div className="text-sm">
+                <a
+                  href="mailto:shanhyder5128@gmail.com"
+                  className="underline"
+                >
+                  shanhyder5128@gmail.com
+                </a>
+                <span className="mx-2">|</span>
+                <a href="tel:+923555984534" className="underline">
+                  +92 355 5984534
+                </a>
+              </div>
+            )}
+            <Button variant="link" className="p-0 h-auto">About Us</Button>
+          </CardFooter>
         </Card>
       </main>
-      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10 flex flex-col items-center">
-        {!showContact ? (
-          <Button variant="link" onClick={() => setShowContact(true)}>
-            Contact Us
-          </Button>
-        ) : (
-          <div className="mt-2">
-            <a
-              href="mailto:shanhyder5128@gmail.com"
-              className="underline"
-            >
-              shanhyder5128@gmail.com
-            </a>
-            <span className="mx-2">|</span>
-            <a href="tel:+923555984534" className="underline">
-              +92 355 5984534
-            </a>
-          </div>
-        )}
-        <Button variant="link">About Us</Button>
-      </footer>
     </div>
   );
 }

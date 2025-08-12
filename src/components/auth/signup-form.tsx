@@ -140,13 +140,6 @@ export function SignupForm() {
         <Button type="submit" className="w-full font-semibold">
           Create Account
         </Button>
-
-        <div className="text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-primary hover:underline">
-                Login
-            </Link>
-        </div>
       </form>
     </Form>
   );
