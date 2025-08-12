@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bell, Check, CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import { Bell, Check, CheckCircle, XCircle, Trash2, ShieldAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useRole } from '@/hooks/use-role';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +23,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 
 // Mock data - in a real app, this would come from an API
 const initialNotifications = [
@@ -36,6 +37,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['teacher', 'admin'],
         actionTaken: null as 'Approved' | 'Rejected' | null,
+        sender: 'student',
     },
     {
         id: 2,
@@ -46,6 +48,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['teacher', 'parent'],
         actionTaken: null,
+        sender: 'teacher',
     },
     {
         id: 3,
@@ -56,6 +59,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['student'],
         actionTaken: null,
+        sender: 'teacher',
     },
     {
         id: 4,
@@ -66,6 +70,7 @@ const initialNotifications = [
         read: true,
         forRoles: ['student'],
         actionTaken: null,
+        sender: 'teacher',
     },
     {
         id: 5,
@@ -76,6 +81,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['teacher', 'student', 'parent', 'admin'],
         actionTaken: null,
+        sender: 'admin',
     },
     {
         id: 6,
@@ -86,6 +92,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['parent'],
         actionTaken: null,
+        sender: 'system',
     },
     {
         id: 7,
@@ -96,6 +103,7 @@ const initialNotifications = [
         read: false,
         forRoles: ['parent'],
         actionTaken: null,
+        sender: 'parent',
     },
 ];
 
@@ -154,7 +162,12 @@ export default function NotificationsPage() {
                     <div className={cn("h-2.5 w-2.5 shrink-0 rounded-full mt-1.5", !notification.read ? 'bg-primary' : 'bg-muted-foreground/50')} />
                     <div className="flex-grow">
                         <div className="flex items-center justify-between">
-                            <p className="font-semibold">{notification.title}</p>
+                             <div className="flex items-center gap-2">
+                                <p className="font-semibold">{notification.title}</p>
+                                {notification.sender === 'admin' && (
+                                    <Badge variant="destructive"><ShieldAlert className="mr-1 h-3 w-3"/> From Admin</Badge>
+                                )}
+                            </div>
                             <span className="text-xs text-muted-foreground">{notification.date}</span>
                         </div>
                         <p className="text-sm text-muted-foreground mt-1">{notification.description}</p>

@@ -27,15 +27,20 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { formatRelative } from 'date-fns';
+import { useRole } from '@/hooks/use-role';
+import type { Role } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
+
 
 const initialSentNotifications = [
-    { id: 1, message: 'The annual sports day will be held next Friday. All students are requested to participate.', sentTo: ['Students', 'Parents'], date: new Date(Date.now() - 1000 * 60 * 60 * 2) },
-    { id: 2, message: 'Parent-Teacher meeting scheduled for this Saturday at 10 AM to discuss term results.', sentTo: ['Parents'], date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3) },
+    { id: 1, message: 'The annual sports day will be held next Friday. All students are requested to participate.', sentTo: ['Students', 'Parents'], date: new Date(Date.now() - 1000 * 60 * 60 * 2), sender: 'admin' as Role },
+    { id: 2, message: 'Parent-Teacher meeting scheduled for this Saturday at 10 AM to discuss term results.', sentTo: ['Parents'], date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3), sender: 'teacher' as Role },
 ];
 
 
 export default function SendNotificationPage() {
     const { toast } = useToast();
+    const role = useRole();
     const [message, setMessage] = useState('');
     const [sentTo, setSentTo] = useState<string[]>([]);
     const [sentNotifications, setSentNotifications] = useState(initialSentNotifications);
@@ -61,7 +66,7 @@ export default function SendNotificationPage() {
 
         setIsLoading(true);
         setTimeout(() => {
-            const newNotification = { id: Date.now(), message, sentTo, date: new Date() };
+            const newNotification = { id: Date.now(), message, sentTo, date: new Date(), sender: role };
             setSentNotifications(prev => [newNotification, ...prev]);
             toast({
                 title: 'Notification Sent!',
@@ -152,7 +157,7 @@ export default function SendNotificationPage() {
                                     <div>
                                         <p className="text-sm text-muted-foreground">{notification.message}</p>
                                         <div className="text-xs text-muted-foreground mt-2">
-                                            Sent to <span className="font-semibold">{notification.sentTo.join(', ')}</span> - {formatRelative(notification.date, new Date())}
+                                            Sent to <span className="font-semibold">{notification.sentTo.join(', ')}</span> by <Badge variant="secondary" className="capitalize">{notification.sender}</Badge> - {formatRelative(notification.date, new Date())}
                                         </div>
                                     </div>
                                </div>
