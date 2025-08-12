@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -15,6 +16,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useRole } from '@/hooks/use-role';
 import { LogOut, User } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 
 export function UserNav() {
   const router = useRouter();
@@ -22,24 +25,25 @@ export function UserNav() {
   const [email, setEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const userEmail = localStorage.getItem('userEmail');
-      if (userEmail) {
-        setEmail(userEmail);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setEmail(user.email);
+      } else {
+        setEmail(null);
       }
-    } catch (error) {
-      console.error('Failed to access localStorage:', error);
-    }
+    });
+    return () => unsubscribe();
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     try {
+      await signOut(auth);
+      // Clear local storage just in case
       localStorage.removeItem('userRole');
-      localStorage.removeItem('userEmail');
+      router.push('/');
     } catch (error) {
-      console.error('Failed to access localStorage:', error);
+      console.error('Logout Error:', error);
     }
-    router.push('/');
   };
 
   return (
@@ -55,7 +59,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{email}</p>
+            <p className="text-sm font-medium leading-none">{email || 'Not logged in'}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {role ? role.charAt(0).toUpperCase() + role.slice(1) : 'User'}
             </p>
@@ -77,3 +81,4 @@ export function UserNav() {
     </DropdownMenu>
   );
 }
+

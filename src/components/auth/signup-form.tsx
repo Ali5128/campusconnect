@@ -17,6 +17,9 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { auth, db } from '@/lib/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 
 const formSchema = z
   .object({
@@ -54,31 +57,41 @@ export function SignupForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate Firebase authentication & checking for unique institute code
-    toast({
-      title: 'Signup Successful',
-      description: 'Welcome! Redirecting to your dashboard...',
-    });
-
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      localStorage.setItem('userRole', 'admin');
-      localStorage.setItem('userEmail', values.email);
-      localStorage.setItem('instituteName', values.instituteName);
-      // In a real app, you would also save the instituteCode,
-      // likely in your database.
-    } catch (error) {
-      console.error('Failed to access localStorage:', error);
+      // Create user in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // Save user role and institute info in Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        role: 'admin',
+        instituteCode: values.instituteCode,
+      });
+
+      await setDoc(doc(db, "institutes", values.instituteCode), {
+        name: values.instituteName,
+        code: values.instituteCode,
+      });
+
       toast({
-        title: 'Error',
-        description:
-          'Could not save user session. Please enable cookies/localStorage.',
+        title: 'Signup Successful',
+        description: 'Welcome! Redirecting to your dashboard...',
+      });
+      
+      // Manually set role because useRole hook might not pick it up immediately
+      localStorage.setItem('userRole', 'admin');
+
+      router.push('/admin');
+    } catch (error: any) {
+      console.error('Signup Error:', error);
+      toast({
+        title: 'Signup Failed',
+        description: error.message || 'An unexpected error occurred.',
         variant: 'destructive',
       });
-      return;
     }
-
-    router.push('/admin');
   }
 
   return (
@@ -187,8 +200,8 @@ export function SignupForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full font-semibold">
-          Create Account
+        <Button type="submit" className="w-full font-semibold" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Creating Account...' : 'Create Account'}
         </Button>
       </form>
     </Form>

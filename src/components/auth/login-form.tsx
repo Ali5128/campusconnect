@@ -18,6 +18,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useRole } from '@/hooks/use-role';
+import { auth, db } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import type { Role } from '@/lib/types';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -63,37 +67,40 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof refinedSchema>) {
-    // Simulate Firebase authentication
-    // In a real app, you would call Firebase here.
-    toast({
-      title: 'Login Successful',
-      description: `Welcome! Redirecting to your dashboard...`,
-    });
+  async function onSubmit(values: z.infer<typeof refinedSchema>) {
+     try {
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
-    if (!role) {
+      // Fetch user's role from Firestore
+      const userDocRef = doc(db, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (!userDoc.exists()) {
+        throw new Error("User data not found. Please contact administrator.");
+      }
+
+      const userData = userDoc.data();
+      const userRole = userData.role as Role;
+      
+      // Store role in local storage for the session
+      localStorage.setItem('userRole', userRole);
+
       toast({
-        title: 'Error',
-        description: 'Role not found. Please go back and select your role.',
+        title: 'Login Successful',
+        description: `Welcome! Redirecting to your dashboard...`,
+      });
+
+      router.push(`/${userRole}`);
+
+    } catch (error: any) {
+      console.error("Login Error:", error);
+      toast({
+        title: 'Login Failed',
+        description: error.message || 'Invalid credentials or network error.',
         variant: 'destructive',
       });
-      return;
     }
-
-    try {
-      localStorage.setItem('userEmail', values.email);
-    } catch (error) {
-      console.error('Failed to access localStorage:', error);
-      toast({
-        title: 'Error',
-        description: 'Could not save user session. Please enable cookies/localStorage.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    // Redirect to the role-based dashboard
-    router.push(`/${role}`);
   }
 
   return (
@@ -185,10 +192,11 @@ export function LoginForm() {
             )}
           />
         )}
-        <Button type="submit" className="w-full font-semibold">
-          Login
+        <Button type="submit" className="w-full font-semibold" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Logging in...' : 'Login'}
         </Button>
       </form>
     </Form>
   );
 }
+
