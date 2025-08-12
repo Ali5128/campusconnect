@@ -43,6 +43,7 @@ const teacherNav = [
   { href: '/teacher', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/profile', icon: User, label: 'Profile' },
   { href: '/teacher/attendance', icon: CheckSquare, label: 'Take Attendance' },
+  { href: '/teacher/students', icon: Users, label: 'Student Management' },
   { href: '/teacher/reports', icon: FileText, label: 'Reports' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];

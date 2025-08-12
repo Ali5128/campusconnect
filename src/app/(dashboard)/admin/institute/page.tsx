@@ -10,12 +10,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Upload, Building } from 'lucide-react';
+import { PlusCircle, Upload, Building, Edit, Trash2, CheckSquare } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState, useEffect, ChangeEvent } from 'react';
 import Image from 'next/image';
+import { TakeAttendance } from '@/components/take-attendance';
 
 const teachers = [
   { id: 'T01', name: 'Dr. Evelyn Reed', subject: 'Physics', status: 'Active' },
@@ -23,7 +24,7 @@ const teachers = [
   { id: 'T03', name: 'Ms. Clara Oswald', subject: 'History', status: 'On Leave' },
 ];
 
-const students = [
+const initialStudents = [
   { id: 'S001', name: 'Alice Johnson', grade: '10th', status: 'Enrolled' },
   { id: 'S002', name: 'Bob Williams', grade: '11th', status: 'Enrolled' },
   { id: 'S003', name: 'Charlie Brown', grade: '10th', status: 'Withdrawn' },
@@ -39,6 +40,7 @@ export default function InstituteManagementPage() {
     const [instituteName, setInstituteName] = useState('');
     const [institutePhoto, setInstitutePhoto] = useState('');
     const [photoPreview, setPhotoPreview] = useState('');
+    const [students, setStudents] = useState(initialStudents);
 
     useEffect(() => {
         try {
@@ -80,13 +82,14 @@ export default function InstituteManagementPage() {
   return (
     <div className="space-y-6">
        <Tabs defaultValue="institute_details" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="institute_details">
             <Building className="mr-2 h-4 w-4" /> Institute Details
           </TabsTrigger>
           <TabsTrigger value="teachers">Teachers</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
           <TabsTrigger value="courses">Courses</TabsTrigger>
+          <TabsTrigger value="attendance"><CheckSquare className="mr-2 h-4 w-4" /> Attendance</TabsTrigger>
         </TabsList>
         <TabsContent value="institute_details">
              <Card>
@@ -151,30 +154,48 @@ export default function InstituteManagementPage() {
           </Table>
         </TabsContent>
         <TabsContent value="students">
-           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {students.map((student) => (
-                <TableRow key={student.id}>
-                  <TableCell>{student.id}</TableCell>
-                  <TableCell className="font-medium">{student.name}</TableCell>
-                  <TableCell>{student.grade}</TableCell>
-                  <TableCell>
-                    <Badge variant={student.status === 'Enrolled' ? 'default' : 'destructive'}>
-                      {student.status}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+            <Card>
+                <CardHeader>
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <CardTitle>Student Management</CardTitle>
+                            <CardDescription>Add, edit, or remove students from the institute.</CardDescription>
+                        </div>
+                        <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Student</Button>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                        <TableRow>
+                            <TableHead>ID</TableHead>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Grade</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {students.map((student) => (
+                            <TableRow key={student.id}>
+                            <TableCell>{student.id}</TableCell>
+                            <TableCell className="font-medium">{student.name}</TableCell>
+                            <TableCell>{student.grade}</TableCell>
+                            <TableCell>
+                                <Badge variant={student.status === 'Enrolled' ? 'default' : 'destructive'}>
+                                {student.status}
+                                </Badge>
+                            </TableCell>
+                            <TableCell className="text-right space-x-2">
+                                <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>
+                                <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                            </TableCell>
+                            </TableRow>
+                        ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
         </TabsContent>
         <TabsContent value="courses">
            <Table>
@@ -197,6 +218,9 @@ export default function InstituteManagementPage() {
               ))}
             </TableBody>
           </Table>
+        </TabsContent>
+        <TabsContent value="attendance">
+            <TakeAttendance />
         </TabsContent>
       </Tabs>
     </div>
