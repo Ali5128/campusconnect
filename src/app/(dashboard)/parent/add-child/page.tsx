@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -13,10 +14,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { UserPlus, Building, Hash, NotebookText, VenetianMask } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function AddChildPage() {
     const { toast } = useToast();
+    const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        instituteCode: '',
+        childName: '',
+        class: '',
+        section: '',
+        rollNumber: '',
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({...formData, [e.target.id]: e.target.value});
+    }
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -24,11 +38,34 @@ export default function AddChildPage() {
         // Simulate API call
         setTimeout(() => {
             setIsLoading(false);
-            toast({
-                title: 'Child Added Successfully!',
-                description: 'You can now view their dashboard.',
-            })
-            // Here you would typically redirect or clear the form
+            
+            try {
+                // In a real app, you'd fetch existing children and append.
+                // For this prototype, we'll just store the new one.
+                const newChild = {
+                    name: formData.childName,
+                    class: formData.class,
+                    roll: formData.rollNumber,
+                    institute: formData.instituteCode // Assuming institute code maps to a name
+                };
+                const existingChildren = JSON.parse(localStorage.getItem('parentChildren') || '[]');
+                localStorage.setItem('parentChildren', JSON.stringify([...existingChildren, newChild]));
+
+                toast({
+                    title: 'Child Added Successfully!',
+                    description: 'You can now view their dashboard.',
+                })
+                router.push('/parent');
+                router.refresh(); // To trigger re-render on the parent page
+            } catch (error) {
+                 toast({
+                    title: 'Error!',
+                    description: 'Could not save child details.',
+                    variant: 'destructive',
+                })
+                console.error("Failed to save to local storage", error);
+            }
+
         }, 1500);
     }
 
@@ -54,17 +91,17 @@ export default function AddChildPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div className="space-y-2">
-                  <Label htmlFor="institute-code">Institute Code</Label>
+                  <Label htmlFor="instituteCode">Institute Code</Label>
                    <div className="relative">
                      <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                     <Input id="institute-code" placeholder="Enter the institute's unique code" className="pl-10" required />
+                     <Input id="instituteCode" placeholder="Enter the institute's unique code" className="pl-10" required onChange={handleChange} value={formData.instituteCode}/>
                   </div>
                 </div>
                  <div className="space-y-2">
-                  <Label htmlFor="child-name">Child's Full Name</Label>
+                  <Label htmlFor="childName">Child's Full Name</Label>
                    <div className="relative">
                      <UserPlus className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="child-name" placeholder="e.g., John Doe" className="pl-10" required />
+                    <Input id="childName" placeholder="e.g., John Doe" className="pl-10" required onChange={handleChange} value={formData.childName}/>
                   </div>
                 </div>
             </div>
@@ -73,21 +110,21 @@ export default function AddChildPage() {
                   <Label htmlFor="class">Class</Label>
                    <div className="relative">
                    <NotebookText className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="class" placeholder="e.g., 10th" className="pl-10" required/>
+                      <Input id="class" placeholder="e.g., 10th" className="pl-10" required onChange={handleChange} value={formData.class}/>
                   </div>
                 </div>
                  <div className="space-y-2">
                   <Label htmlFor="section">Section</Label>
                    <div className="relative">
                    <VenetianMask className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="section" placeholder="e.g., A" className="pl-10" required/>
+                      <Input id="section" placeholder="e.g., A" className="pl-10" required onChange={handleChange} value={formData.section}/>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="roll-number">Roll Number</Label>
+                  <Label htmlFor="rollNumber">Roll Number</Label>
                   <div className="relative">
                       <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="roll-number" placeholder="e.g., S001" className="pl-10" required/>
+                      <Input id="rollNumber" placeholder="e.g., S001" className="pl-10" required onChange={handleChange} value={formData.rollNumber}/>
                   </div>
                 </div>
             </div>
