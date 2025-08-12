@@ -42,7 +42,9 @@ export default function ProfilePage() {
   useEffect(() => {
     try {
       const storedEmail = localStorage.getItem('userEmail');
-      const storedPhone = localStorage.getItem('userPhone');
+      const storedPhoneKey = role === 'admin' ? 'adminContactNumber' : 'userPhone';
+      const storedPhone = localStorage.getItem(storedPhoneKey);
+
       if (storedEmail) {
         setEmail(storedEmail);
         // Simple name generation from email for demo
@@ -70,7 +72,12 @@ export default function ProfilePage() {
 
   const handleSaveChanges = () => {
     try {
-      localStorage.setItem('userPhone', phone);
+      if (role === 'admin') {
+         localStorage.setItem('adminContactNumber', phone);
+      } else {
+        localStorage.setItem('userPhone', phone);
+      }
+      
        if (role === 'teacher') {
         localStorage.setItem('teacherSubjects', subjects);
         localStorage.setItem('teacherClassTeacherInfo', classTeacherInfo);
@@ -134,7 +141,7 @@ export default function ProfilePage() {
             <Label htmlFor="email">Email</Label>
             <Input id="email" type="email" defaultValue={email} readOnly />
           </div>
-          {(role === 'parent' || role === 'teacher') && (
+          {(role === 'parent' || role === 'teacher' || role === 'admin') && (
             <div className="space-y-2">
               <Label htmlFor="phone">Contact Number</Label>
               <div className="relative">

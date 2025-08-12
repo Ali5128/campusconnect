@@ -9,17 +9,21 @@ import { DashboardSidebar } from '@/components/dashboard-sidebar';
 import { DashboardHeader } from '@/components/dashboard-header';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { Phone } from 'lucide-react';
 
 export default function DashboardLayout({ children }: PropsWithChildren) {
   const [instituteName, setInstituteName] = useState('');
   const [institutePhoto, setInstitutePhoto] = useState('');
+  const [adminContact, setAdminContact] = useState('');
 
   useEffect(() => {
     try {
       const name = localStorage.getItem('instituteName');
       const photo = localStorage.getItem('institutePhoto');
+      const contact = localStorage.getItem('adminContactNumber');
       if (name) setInstituteName(name);
       if (photo) setInstitutePhoto(photo);
+      if (contact) setAdminContact(contact);
     } catch (error) {
       console.error('Failed to access localStorage:', error);
     }
@@ -47,7 +51,15 @@ export default function DashboardLayout({ children }: PropsWithChildren) {
                 <h2 className="text-2xl font-bold tracking-tight">
                   {instituteName}
                 </h2>
-                <p className="text-muted-foreground">Welcome to your dashboard.</p>
+                <div className="flex items-center gap-4">
+                    <p className="text-muted-foreground">Welcome to your dashboard.</p>
+                    {adminContact && (
+                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                            <Phone className="h-4 w-4"/>
+                            <span>Admin Contact: {adminContact}</span>
+                        </div>
+                    )}
+                </div>
               </div>
             </div>
           )}
