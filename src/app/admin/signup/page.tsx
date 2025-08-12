@@ -48,10 +48,10 @@ export default function AdminSignupPage() {
             ) : (
               <div className="text-sm">
                 <a
-                  href="mailto:shanhyder5128@gmail.com"
+                  href="mailto:jellopvt@gmail.com"
                   className="underline"
                 >
-                  shanhyder5128@gmail.com
+                  jellopvt@gmail.com
                 </a>
                 <span className="mx-2">|</span>
                 <a href="tel:+923555984534" className="underline">
@@ -59,7 +59,9 @@ export default function AdminSignupPage() {
                 </a>
               </div>
             )}
-            <Button variant="link" className="p-0 h-auto">About Us</Button>
+            <Button variant="link" asChild className="p-0 h-auto">
+              <Link href="/about">About Us</Link>
+            </Button>
           </CardFooter>
         </Card>
       </main>

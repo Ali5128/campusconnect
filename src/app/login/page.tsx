@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import { LoginForm } from '@/components/auth/login-form';
@@ -11,6 +12,7 @@ import {
   CardDescription,
   CardFooter,
 } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [showContact, setShowContact] = useState(false);
@@ -32,28 +34,28 @@ export default function LoginPage() {
           <CardContent>
             <LoginForm />
           </CardContent>
-          <CardFooter className="flex-col items-center text-center text-sm text-muted-foreground z-10">
-            <p>
-              Powered by <span className="font-semibold text-primary">Jello</span>
-            </p>
-            {!showContact ? (
-              <Button variant="link" onClick={() => setShowContact(true)}>
+          <CardFooter className="flex-col items-center text-center text-sm text-muted-foreground z-10 gap-2">
+             {!showContact ? (
+              <Button variant="link" onClick={() => setShowContact(true)} className="p-0 h-auto">
                 Contact Us
               </Button>
             ) : (
-              <p className="mt-2">
+              <div className="text-sm">
                 <a
-                  href="mailto:shanhyder5128@gmail.com"
+                  href="mailto:jellopvt@gmail.com"
                   className="underline"
                 >
-                  shanhyder5128@gmail.com
-                </a>{' '}
-                |
-                <a href="tel:+923555984534" className="underline ml-1">
+                  jellopvt@gmail.com
+                </a>
+                <span className="mx-2">|</span>
+                <a href="tel:+923555984534" className="underline">
                   +92 355 5984534
                 </a>
-              </p>
+              </div>
             )}
+             <Button variant="link" asChild className="p-0 h-auto">
+              <Link href="/about">About Us</Link>
+            </Button>
           </CardFooter>
         </Card>
       </main>
