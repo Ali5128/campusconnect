@@ -42,6 +42,7 @@ const teacherNav = [
 const studentNav = [
     { href: '/student', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/profile', icon: User, label: 'Profile' },
+    { href: '/student/leave-application', icon: FileText, label: 'Leave Application' },
     { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
 

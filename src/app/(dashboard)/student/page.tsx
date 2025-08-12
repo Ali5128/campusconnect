@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import {
   Card,
@@ -5,9 +6,21 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, BarChart3, CheckCircle, User } from 'lucide-react';
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle,
+  User,
+  FileText,
+  Save,
+} from 'lucide-react';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const studentFeatures = [
   {
@@ -15,22 +28,87 @@ const studentFeatures = [
     description: 'Check your attendance records for all courses.',
     href: '#',
     icon: <CheckCircle className="h-8 w-8" />,
+    requiresInfo: true,
   },
   {
     title: 'View Results',
     description: 'See your grades and academic performance.',
     href: '#',
     icon: <BarChart3 className="h-8 w-8" />,
+    requiresInfo: true,
+  },
+  {
+    title: 'Submit Leave Application',
+    description: 'Request leave from your teachers.',
+    href: '/student/leave-application',
+    icon: <FileText className="h-8 w-8" />,
+    requiresInfo: false,
   },
   {
     title: 'Your Profile',
     description: 'View and edit your personal information.',
     href: '/profile',
     icon: <User className="h-8 w-8" />,
+    requiresInfo: false,
   },
 ];
 
 export default function StudentDashboard() {
+  const { toast } = useToast();
+  const [studentInfo, setStudentInfo] = useState({
+    class: '',
+    section: '',
+    rollNumber: '',
+  });
+  const [isInfoSet, setIsInfoSet] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedInfo = localStorage.getItem('studentInfo');
+      if (storedInfo) {
+        setStudentInfo(JSON.parse(storedInfo));
+        setIsInfoSet(true);
+      }
+    } catch (error) {
+      console.error('Failed to access localStorage:', error);
+    }
+  }, []);
+
+  const handleInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setStudentInfo((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleSaveInfo = () => {
+    if (
+      studentInfo.class &&
+      studentInfo.section &&
+      studentInfo.rollNumber
+    ) {
+      try {
+        localStorage.setItem('studentInfo', JSON.stringify(studentInfo));
+        setIsInfoSet(true);
+        toast({
+          title: 'Information Saved!',
+          description: 'You can now access your attendance and results.',
+        });
+      } catch (error) {
+        console.error('Failed to save to localStorage:', error);
+        toast({
+            title: 'Error',
+            description: 'Failed to save information.',
+            variant: 'destructive',
+        })
+      }
+    } else {
+      toast({
+        title: 'Incomplete Information',
+        description: 'Please fill out all fields.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <header>
@@ -40,9 +118,60 @@ export default function StudentDashboard() {
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {!isInfoSet && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Verify Your Identity</CardTitle>
+            <CardDescription>
+              Please provide your class details to access your academic
+              information.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="class">Class</Label>
+                <Input
+                  id="class"
+                  placeholder="e.g., 10th"
+                  value={studentInfo.class}
+                  onChange={handleInfoChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="section">Section</Label>
+                <Input
+                  id="section"
+                  placeholder="e.g., A"
+                  value={studentInfo.section}
+                  onChange={handleInfoChange}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="rollNumber">Roll Number</Label>
+                <Input
+                  id="rollNumber"
+                  placeholder="e.g., S001"
+                  value={studentInfo.rollNumber}
+                  onChange={handleInfoChange}
+                />
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button onClick={handleSaveInfo}>
+              <Save className="mr-2 h-4 w-4" /> Save & Continue
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {studentFeatures.map((feature) => (
-          <Card key={feature.title} className="flex flex-col transition-transform hover:scale-105 hover:shadow-lg">
+          <Card
+            key={feature.title}
+            className="flex flex-col transition-transform hover:scale-105 hover:shadow-lg"
+          >
             <CardHeader className="flex flex-row items-center gap-4">
               <div className="p-3 rounded-md bg-primary/10 text-primary">
                 {feature.icon}
@@ -54,8 +183,14 @@ export default function StudentDashboard() {
             </CardHeader>
             <CardContent className="flex-grow flex items-end">
               <Link href={feature.href} className="w-full">
-                <Button variant="outline" className="w-full" disabled={feature.href === '#'}>
-                  {feature.title === 'Your Profile' ? 'Go to Profile' : 'View Details'}
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={feature.href === '#' || (feature.requiresInfo && !isInfoSet)}
+                >
+                  {feature.title.includes('Profile')
+                    ? 'Go to Profile'
+                    : 'View Details'}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
