@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import {
   Card,
@@ -7,9 +8,15 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, FileText, User } from 'lucide-react';
+import { ArrowRight, FileText, User, CheckSquare } from 'lucide-react';
 
 const teacherFeatures = [
+  {
+    title: 'Take Daily Attendance',
+    description: 'Mark attendance for your classes for the current day.',
+    href: '/teacher/attendance',
+    icon: <CheckSquare className="h-8 w-8" />,
+  },
   {
     title: 'Generate Reports',
     description: 'Create reports for attendance and results.',

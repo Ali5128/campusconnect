@@ -15,6 +15,7 @@ import {
   CheckCircle,
   BarChart3,
   Users,
+  CheckSquare,
 } from 'lucide-react';
 
 import {
@@ -41,6 +42,7 @@ const adminNav = [
 const teacherNav = [
   { href: '/teacher', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/profile', icon: User, label: 'Profile' },
+  { href: '/teacher/attendance', icon: CheckSquare, label: 'Take Attendance' },
   { href: '/teacher/reports', icon: FileText, label: 'Reports' },
   { href: '/notifications', icon: Bell, label: 'Notifications' },
 ];
