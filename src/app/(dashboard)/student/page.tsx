@@ -186,7 +186,7 @@ export default function StudentDashboard() {
                         <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                         id="address"
-                        placeholder="Your current address"
+                        placeholder="Input your address"
                         value={studentInfo.address}
                         onChange={handleInfoChange}
                         className="pl-10"
