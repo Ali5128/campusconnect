@@ -8,6 +8,7 @@ import {
   FileText,
   BrainCircuit,
   User,
+  UserPlus,
 } from 'lucide-react';
 
 import {
@@ -35,7 +36,10 @@ const teacherNav = [
 
 const studentNav = [{ href: '/student', icon: LayoutDashboard, label: 'Dashboard' }];
 
-const parentNav = [{ href: '/parent', icon: LayoutDashboard, label: 'Dashboard' }];
+const parentNav = [
+    { href: '/parent', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/parent/add-child', icon: UserPlus, label: 'Add Child' },
+];
 
 const commonNav = [{ href: '/profile', icon: User, label: 'Profile' }];
 
