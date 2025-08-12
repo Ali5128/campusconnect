@@ -1,5 +1,6 @@
 
 'use client';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -14,11 +15,24 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
-import { ClipboardList, CheckCircle, XCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ClipboardList, CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useToast } from '@/hooks/use-toast';
+
 
 // Mock data for previous applications
-const previousApplications = [
+const initialApplications = [
   {
     id: 1,
     date: '2023-11-15',
@@ -43,6 +57,17 @@ const previousApplications = [
 ];
 
 export default function ApplicationSummaryPage() {
+    const { toast } = useToast();
+    const [applications, setApplications] = useState(initialApplications);
+
+    const handleDelete = (id: number) => {
+        setApplications(applications.filter((app) => app.id !== id));
+        toast({
+            title: 'Application Deleted',
+            description: 'The leave application has been removed from your summary.',
+        })
+    }
+
   return (
     <div className="space-y-6">
       <header>
@@ -62,33 +87,54 @@ export default function ApplicationSummaryPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {previousApplications.length > 0 ? (
+          {applications.length > 0 ? (
             <Accordion type="single" collapsible className="w-full">
-              {previousApplications.map((app) => (
+              {applications.map((app) => (
                 <AccordionItem value={`item-${app.id}`} key={app.id}>
-                  <AccordionTrigger>
-                    <div className="flex items-center justify-between w-full pr-4">
-                        <div className="flex items-center gap-4">
-                             {app.status === 'Approved' ? (
-                                <CheckCircle className="h-5 w-5 text-green-500" />
-                             ) : (
-                                <XCircle className="h-5 w-5 text-red-500" />
-                             )}
-                            <div className="text-left">
-                                <p className="font-semibold">Leave Request: {app.duration}</p>
-                                <p className="text-sm text-muted-foreground">Submitted on: {new Date(app.date).toLocaleDateString()}</p>
+                   <div className="flex items-center w-full">
+                        <AccordionTrigger className="flex-grow">
+                            <div className="flex items-center justify-between w-full pr-4">
+                                <div className="flex items-center gap-4">
+                                    {app.status === 'Approved' ? (
+                                        <CheckCircle className="h-5 w-5 text-green-500" />
+                                    ) : (
+                                        <XCircle className="h-5 w-5 text-red-500" />
+                                    )}
+                                    <div className="text-left">
+                                        <p className="font-semibold">Leave Request: {app.duration}</p>
+                                        <p className="text-sm text-muted-foreground">Submitted on: {new Date(app.date).toLocaleDateString()}</p>
+                                    </div>
+                                </div>
+                                <Badge
+                                    variant={
+                                    app.status === 'Approved' ? 'default' : 'destructive'
+                                    }
+                                    className="ml-auto"
+                                >
+                                    {app.status}
+                                </Badge>
                             </div>
-                        </div>
-                      <Badge
-                        variant={
-                          app.status === 'Approved' ? 'default' : 'destructive'
-                        }
-                        className="ml-auto"
-                      >
-                        {app.status}
-                      </Badge>
+                        </AccordionTrigger>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="mr-4 shrink-0">
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action will permanently delete this application summary. It cannot be undone.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleDelete(app.id)}>Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </div>
-                  </AccordionTrigger>
                   <AccordionContent className="pl-14">
                     <p className="text-muted-foreground"><span className="font-semibold text-foreground">Reason:</span> {app.reason}</p>
                   </AccordionContent>
