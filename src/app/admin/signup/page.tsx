@@ -34,7 +34,7 @@ export default function AdminSignupPage() {
           </CardContent>
         </Card>
       </main>
-      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10">
+      <footer className="absolute bottom-4 text-center text-sm text-muted-foreground z-10 flex flex-col items-center">
         {!showContact ? (
           <Button variant="link" onClick={() => setShowContact(true)}>
             Contact Us
@@ -53,6 +53,7 @@ export default function AdminSignupPage() {
             </a>
           </div>
         )}
+        <Button variant="link">About Us</Button>
       </footer>
     </div>
   );
