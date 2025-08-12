@@ -103,7 +103,7 @@ export default function ApplicationSummaryPage() {
                                     )}
                                     <div className="text-left">
                                         <p className="font-semibold">Leave Request: {app.duration}</p>
-                                        <p className="text-sm text-muted-foreground">Submitted on: {format(new Date(app.date), "PPP")}</p>
+                                        <p className="text-sm text-muted-foreground">Submitted on: {format(new Date(`${app.date}T00:00:00`), 'PPP')}</p>
                                     </div>
                                 </div>
                                 <Badge
