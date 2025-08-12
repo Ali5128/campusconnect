@@ -110,7 +110,7 @@ export default function ReportsPage() {
                     </Select>
                 </div>
                  <div className="flex items-end">
-                    <Button className="w-full" onClick={handlePreviewAttendance}>
+                    <Button className="w-full" onClick={handlePreviewAttendance} disabled={!attendanceMonth}>
                         <Eye className="mr-2 h-4 w-4" />
                         Preview Report
                     </Button>
@@ -143,7 +143,7 @@ export default function ReportsPage() {
             )}
           </CardContent>
           <CardFooter>
-            <Button disabled={!attendancePreviewData}>
+            <Button disabled={!attendanceMonth}>
               <Download className="mr-2 h-4 w-4" />
               Download PDF
             </Button>
@@ -173,7 +173,7 @@ export default function ReportsPage() {
                     </Select>
                 </div>
                  <div className="flex items-end">
-                    <Button className="w-full" onClick={handlePreviewResults}>
+                    <Button className="w-full" onClick={handlePreviewResults} disabled={!resultsMonth}>
                       <Eye className="mr-2 h-4 w-4" />
                       Preview Report
                     </Button>
@@ -206,7 +206,7 @@ export default function ReportsPage() {
             )}
           </CardContent>
           <CardFooter>
-            <Button disabled={!resultsPreviewData}>
+            <Button disabled={!resultsMonth}>
               <Download className="mr-2 h-4 w-4" />
               Download PDF
             </Button>
