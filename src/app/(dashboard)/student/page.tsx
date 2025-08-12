@@ -70,6 +70,7 @@ export default function StudentDashboard() {
     class: '',
     section: '',
     rollNumber: '',
+    fatherName: '',
     contactNumber: '',
     address: '',
   });
@@ -96,7 +97,8 @@ export default function StudentDashboard() {
     if (
       studentInfo.class &&
       studentInfo.section &&
-      studentInfo.rollNumber
+      studentInfo.rollNumber &&
+      studentInfo.fatherName
     ) {
       try {
         localStorage.setItem('studentInfo', JSON.stringify(studentInfo));
@@ -141,7 +143,33 @@ export default function StudentDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <div className="space-y-2">
+                <Label htmlFor="fatherName">Father's Name *</Label>
+                 <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                    id="fatherName"
+                    placeholder="e.g., John Smith"
+                    value={studentInfo.fatherName}
+                    onChange={handleInfoChange}
+                    className="pl-10"
+                    required
+                    />
+                </div>
+              </div>
+               <div className="space-y-2">
+                <Label htmlFor="rollNumber">Roll Number *</Label>
+                <Input
+                  id="rollNumber"
+                  placeholder="e.g., S001"
+                  value={studentInfo.rollNumber}
+                  onChange={handleInfoChange}
+                  required
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="class">Class *</Label>
                 <Input
@@ -158,16 +186,6 @@ export default function StudentDashboard() {
                   id="section"
                   placeholder="e.g., A"
                   value={studentInfo.section}
-                  onChange={handleInfoChange}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="rollNumber">Roll Number *</Label>
-                <Input
-                  id="rollNumber"
-                  placeholder="e.g., S001"
-                  value={studentInfo.rollNumber}
                   onChange={handleInfoChange}
                   required
                 />
