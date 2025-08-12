@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import {
@@ -16,6 +17,8 @@ import {
   User,
   FileText,
   Save,
+  Phone,
+  Home,
 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -59,6 +62,8 @@ export default function StudentDashboard() {
     class: '',
     section: '',
     rollNumber: '',
+    contactNumber: '',
+    address: '',
   });
   const [isInfoSet, setIsInfoSet] = useState(false);
 
@@ -103,7 +108,7 @@ export default function StudentDashboard() {
     } else {
       toast({
         title: 'Incomplete Information',
-        description: 'Please fill out all fields.',
+        description: 'Please fill out all required fields.',
         variant: 'destructive',
       });
     }
@@ -124,38 +129,70 @@ export default function StudentDashboard() {
             <CardTitle>Verify Your Identity</CardTitle>
             <CardDescription>
               Please provide your class details to access your academic
-              information.
+              information. Required fields are marked with an asterisk (*).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="class">Class</Label>
+                <Label htmlFor="class">Class *</Label>
                 <Input
                   id="class"
                   placeholder="e.g., 10th"
                   value={studentInfo.class}
                   onChange={handleInfoChange}
+                  required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="section">Section</Label>
+                <Label htmlFor="section">Section *</Label>
                 <Input
                   id="section"
                   placeholder="e.g., A"
                   value={studentInfo.section}
                   onChange={handleInfoChange}
+                  required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rollNumber">Roll Number</Label>
+                <Label htmlFor="rollNumber">Roll Number *</Label>
                 <Input
                   id="rollNumber"
                   placeholder="e.g., S001"
                   value={studentInfo.rollNumber}
                   onChange={handleInfoChange}
+                  required
                 />
               </div>
+            </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <Label htmlFor="contactNumber">Contact Number (Optional)</Label>
+                    <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                        id="contactNumber"
+                        type="tel"
+                        placeholder="Your phone number"
+                        value={studentInfo.contactNumber}
+                        onChange={handleInfoChange}
+                        className="pl-10"
+                        />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="address">Address (Optional)</Label>
+                     <div className="relative">
+                        <Home className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                        id="address"
+                        placeholder="Your current address"
+                        value={studentInfo.address}
+                        onChange={handleInfoChange}
+                        className="pl-10"
+                        />
+                    </div>
+                </div>
             </div>
           </CardContent>
           <CardFooter>
