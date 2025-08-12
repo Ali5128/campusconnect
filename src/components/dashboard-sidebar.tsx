@@ -9,6 +9,7 @@ import {
   BrainCircuit,
   User,
   UserPlus,
+  Bell,
 } from 'lucide-react';
 
 import {
@@ -41,7 +42,10 @@ const parentNav = [
     { href: '/parent/add-child', icon: UserPlus, label: 'Add Child' },
 ];
 
-const commonNav = [{ href: '/profile', icon: User, label: 'Profile' }];
+const commonNav = [
+    { href: '/notifications', icon: Bell, label: 'Notifications' },
+    { href: '/profile', icon: User, label: 'Profile' }
+];
 
 const navItems: Record<Role, typeof adminNav> = {
   admin: adminNav,
@@ -73,7 +77,7 @@ export function DashboardSidebar() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                   asChild
                 >
