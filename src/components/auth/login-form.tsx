@@ -24,19 +24,37 @@ const formSchema = z.object({
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters.' }),
-  instituteCode: z
-    .string()
-    .min(1, { message: 'Institute code is required.' }),
+  instituteCode: z.string().optional(),
   teacherCode: z.string().optional(),
 });
+
 
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const role = useRole();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    const refinedSchema = formSchema.refine(data => {
+        if (role !== 'admin') {
+            return !!data.instituteCode && data.instituteCode.length > 0;
+        }
+        return true;
+    }, {
+        message: 'Institute code is required.',
+        path: ['instituteCode'],
+    }).refine(data => {
+        if (role === 'teacher') {
+            return !!data.teacherCode && data.teacherCode.length > 0;
+        }
+        return true;
+    }, {
+        message: 'Teacher code is required.',
+        path: ['teacherCode'],
+    });
+
+
+  const form = useForm<z.infer<typeof refinedSchema>>({
+    resolver: zodResolver(refinedSchema),
     defaultValues: {
       email: '',
       password: '',
@@ -44,22 +62,8 @@ export function LoginForm() {
       teacherCode: '',
     },
   });
-  
-  const formSchemaWithTeacherCode = formSchema.refine(
-    (data) => {
-        if (role === 'teacher') {
-            return !!data.teacherCode && data.teacherCode.length > 0;
-        }
-        return true;
-    },
-    {
-        message: 'Teacher code is required.',
-        path: ['teacherCode'],
-    }
-);
 
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof refinedSchema>) {
     // Simulate Firebase authentication
     // In a real app, you would call Firebase here.
     toast({
@@ -75,13 +79,6 @@ export function LoginForm() {
       });
       return;
     }
-    
-    // In a real app, you'd validate the teacher code against a backend
-    if (role === 'teacher' && !values.teacherCode) {
-        form.setError("teacherCode", { type: "manual", message: "Teacher code is required."});
-        return;
-    }
-
 
     try {
       localStorage.setItem('userEmail', values.email);
@@ -166,26 +163,28 @@ export function LoginForm() {
                 )}
                 />
         )}
-        <FormField
-          control={form.control}
-          name="instituteCode"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Institute Code</FormLabel>
-              <div className="relative">
-                <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <FormControl>
-                  <Input
-                    placeholder="Enter your institute's code"
-                    className="pl-10"
-                    {...field}
-                  />
-                </FormControl>
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {role !== 'admin' && (
+          <FormField
+            control={form.control}
+            name="instituteCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Institute Code</FormLabel>
+                <div className="relative">
+                  <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <FormControl>
+                    <Input
+                      placeholder="Enter your institute's code"
+                      className="pl-10"
+                      {...field}
+                    />
+                  </FormControl>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <Button type="submit" className="w-full font-semibold">
           Login
         </Button>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -17,12 +18,14 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
+import Link from 'next/link';
 
 const roles = [
   {
     name: 'Admin',
     icon: <Shield className="h-8 w-8" />,
-    path: '/admin/signup',
+    path: '/login',
+    signupPath: '/admin/signup',
   },
   {
     name: 'Teacher',
@@ -70,16 +73,22 @@ export default function RoleSelectionPage() {
               {roles.map((role) => (
                 <Card
                   key={role.name}
-                  className="p-4 flex flex-col items-center justify-center text-center hover:shadow-lg hover:scale-105 transition-transform cursor-pointer"
-                  onClick={() => handleRoleSelection(role.path, role.name)}
+                  className="p-4 flex flex-col items-center justify-center text-center hover:shadow-lg hover:scale-105 transition-transform"
                 >
                   <div className="p-3 rounded-md bg-primary/10 text-primary mb-2">
                     {role.icon}
                   </div>
                   <h3 className="font-semibold">{role.name}</h3>
-                  <Button variant="ghost" size="sm" className="mt-2">
-                    Continue <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                   <div className="flex items-center gap-2 mt-2">
+                     <Button variant="ghost" size="sm" onClick={() => handleRoleSelection(role.path, role.name)}>
+                        Login <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                    {role.signupPath && (
+                        <Button asChild variant="link" size="sm">
+                            <Link href={role.signupPath} onClick={() => localStorage.setItem('userRole', role.name.toLowerCase())}>Sign Up</Link>
+                        </Button>
+                    )}
+                   </div>
                 </Card>
               ))}
             </div>
