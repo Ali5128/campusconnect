@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -11,9 +12,8 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { BookUser, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
@@ -40,40 +40,40 @@ const generateStudents = (className: string, section: string) => {
 }
 type Student = ReturnType<typeof generateStudents>[0];
 
+interface TakeAttendanceProps {
+    className: string;
+    section: string;
+    subject?: string; // Optional: for period-wise attendance
+}
 
-export function TakeAttendance() {
+export function TakeAttendance({ className, section, subject }: TakeAttendanceProps) {
     const { toast } = useToast();
-    const [className, setClassName] = useState('');
-    const [section, setSection] = useState('');
     const [students, setStudents] = useState<Student[]>([]);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const today = format(new Date(), 'yyyy-MM-dd');
     
     useEffect(() => {
+        // Generate a unique key for storing attendance
+        const attendanceKey = `attendance-${today}-${className}-${section}${subject ? `-${subject}` : ''}`;
+        
         const checkStoredAttendance = () => {
-            if (!className || !section) return;
             try {
-                const attendanceKey = `attendance-${today}-${className}-${section}`;
                 const storedAttendance = localStorage.getItem(attendanceKey);
                  if (storedAttendance) {
                     setStudents(JSON.parse(storedAttendance));
                     setIsSubmitted(true);
+                } else {
+                    setStudents(generateStudents(className, section));
+                    setIsSubmitted(false);
                 }
             } catch (error) {
                 console.error('Failed to access localStorage:', error);
+                setStudents(generateStudents(className, section));
             }
         };
         checkStoredAttendance();
-    }, [today, className, section]);
+    }, [today, className, section, subject]);
 
-    const handleFetchStudents = () => {
-        if (!className || !section) {
-            toast({ title: 'Class and Section required', description: 'Please enter both class and section.', variant: 'destructive' });
-            return;
-        }
-        setStudents(generateStudents(className, section));
-        setIsSubmitted(false); // Reset submission status when fetching new students
-    }
 
     const handleStatusChange = (studentId: string, status: 'Present' | 'Absent') => {
         setStudents(students.map(s => s.id === studentId ? { ...s, status } : s));
@@ -87,7 +87,7 @@ export function TakeAttendance() {
         }
         
         try {
-            const attendanceKey = `attendance-${today}-${className}-${section}`;
+            const attendanceKey = `attendance-${today}-${className}-${section}${subject ? `-${subject}` : ''}`;
             localStorage.setItem(attendanceKey, JSON.stringify(students));
             setIsSubmitted(true);
             toast({ title: 'Attendance Submitted!', description: `Attendance for ${className} - ${section} has been recorded.` });
@@ -100,33 +100,10 @@ export function TakeAttendance() {
 
   return (
     <div className="space-y-6">
-      <Card>
-          <CardHeader>
-              <CardTitle>Select Class to Take Attendance</CardTitle>
-              <CardDescription>Enter the class and section to load the student list. You can only submit once per day for each class.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-end gap-4">
-             <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="className">Class</Label>
-                    <Input id="className" placeholder="e.g., 10th" value={className} onChange={(e) => setClassName(e.target.value)} disabled={students.length > 0 && !isSubmitted}/>
-                </div>
-                 <div className="space-y-2">
-                    <Label htmlFor="section">Section</Label>
-                    <Input id="section" placeholder="e.g., A" value={section} onChange={(e) => setSection(e.target.value)} disabled={students.length > 0 && !isSubmitted}/>
-                </div>
-            </div>
-            <Button onClick={handleFetchStudents} disabled={students.length > 0 || !className || !section}>
-                <BookUser className="mr-2 h-4 w-4" />
-                Fetch Students
-            </Button>
-          </CardContent>
-      </Card>
-
       {students.length > 0 && (
           <Card>
               <CardHeader>
-                  <CardTitle>Mark Attendance for {className} - {section}</CardTitle>
+                  <CardTitle>Mark Attendance for {className} - {section} {subject && `(${subject})`}</CardTitle>
                   <CardDescription>
                       {isSubmitted 
                         ? 'Attendance has already been submitted for this class today.'

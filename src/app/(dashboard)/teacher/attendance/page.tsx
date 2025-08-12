@@ -1,11 +1,12 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle, CheckSquare } from 'lucide-react';
-import { TakeAttendance } from '@/components/take-attendance';
-import { format } from 'date-fns';
+import { TeacherClassSelector } from '@/components/teacher-class-selector';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function TakeAttendancePage() {
     const [hasSubjects, setHasSubjects] = useState<boolean | undefined>(undefined);
@@ -21,7 +22,11 @@ export default function TakeAttendancePage() {
     }, []);
 
     if (hasSubjects === undefined) {
-        return <div>Loading...</div>; // Or a skeleton loader
+        return (
+            <div className="flex items-center justify-center h-full">
+                <p>Loading...</p>
+            </div>
+        );
     }
 
     if (!hasSubjects) {
@@ -37,17 +42,27 @@ export default function TakeAttendancePage() {
         );
     }
 
-  return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <CheckSquare className="h-8 w-8" /> Take Daily Attendance
-        </h1>
-        <p className="text-muted-foreground">
-          Mark attendance for the date: {format(new Date(), 'PPP')}
-        </p>
-      </header>
-      <TakeAttendance />
-    </div>
-  );
+    return (
+        <div className="space-y-6">
+            <header>
+                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+                    <CheckSquare className="h-8 w-8" /> Take Daily Attendance
+                </h1>
+                <p className="text-muted-foreground">
+                    Select a class and subject to mark attendance for today.
+                </p>
+            </header>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Class Selection</CardTitle>
+                    <CardDescription>
+                       Choose the class, section, and subject/period for which you want to take attendance.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <TeacherClassSelector />
+                </CardContent>
+            </Card>
+        </div>
+    );
 }

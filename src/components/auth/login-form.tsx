@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, Building } from 'lucide-react';
+import { Lock, Mail, Building, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -26,6 +27,7 @@ const formSchema = z.object({
   instituteCode: z
     .string()
     .min(1, { message: 'Institute code is required.' }),
+  teacherCode: z.string().optional(),
 });
 
 export function LoginForm() {
@@ -39,8 +41,23 @@ export function LoginForm() {
       email: '',
       password: '',
       instituteCode: '',
+      teacherCode: '',
     },
   });
+  
+  const formSchemaWithTeacherCode = formSchema.refine(
+    (data) => {
+        if (role === 'teacher') {
+            return !!data.teacherCode && data.teacherCode.length > 0;
+        }
+        return true;
+    },
+    {
+        message: 'Teacher code is required.',
+        path: ['teacherCode'],
+    }
+);
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Simulate Firebase authentication
@@ -58,6 +75,13 @@ export function LoginForm() {
       });
       return;
     }
+    
+    // In a real app, you'd validate the teacher code against a backend
+    if (role === 'teacher' && !values.teacherCode) {
+        form.setError("teacherCode", { type: "manual", message: "Teacher code is required."});
+        return;
+    }
+
 
     try {
       localStorage.setItem('userEmail', values.email);
@@ -120,6 +144,28 @@ export function LoginForm() {
             </FormItem>
           )}
         />
+        {role === 'teacher' && (
+             <FormField
+                control={form.control}
+                name="teacherCode"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Teacher Code</FormLabel>
+                     <div className="relative">
+                        <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                        <Input
+                            placeholder="Enter the code provided by your admin"
+                            className="pl-10"
+                            {...field}
+                        />
+                        </FormControl>
+                    </div>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+        )}
         <FormField
           control={form.control}
           name="instituteCode"

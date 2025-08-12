@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Table,
@@ -10,19 +11,22 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Upload, Building, Edit, Trash2, CheckSquare } from 'lucide-react';
+import { PlusCircle, Upload, Building, Edit, Trash2, CheckSquare, Settings } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState, useEffect, ChangeEvent } from 'react';
 import Image from 'next/image';
 import { TakeAttendance } from '@/components/take-attendance';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useToast } from '@/hooks/use-toast';
 
-const teachers = [
-  { id: 'T01', name: 'Dr. Evelyn Reed', subject: 'Physics', status: 'Active' },
-  { id: 'T02', name: 'Mr. Samuel Greene', subject: 'Mathematics', status: 'Active' },
-  { id: 'T03', name: 'Ms. Clara Oswald', subject: 'History', status: 'On Leave' },
+const initialTeachers = [
+  { id: 'T01', name: 'Dr. Evelyn Reed', subjects: 'Physics, Quantum Mechanics', classTeacherOf: 'Grade 11, Section A', teacherCode: 'PHY-EVE-45', status: 'Active' },
+  { id: 'T02', name: 'Mr. Samuel Greene', subjects: 'Mathematics, Calculus', classTeacherOf: 'Grade 12, Section B', teacherCode: 'MAT-SAM-32', status: 'Active' },
+  { id: 'T03', name: 'Ms. Clara Oswald', subjects: 'History, World Wars', classTeacherOf: 'Grade 10, Section C', teacherCode: 'HIS-CLA-89', status: 'On Leave' },
 ];
+
 
 const initialStudents = [
   { id: 'S001', name: 'Alice Johnson', grade: '10th', status: 'Enrolled' },
@@ -41,16 +45,21 @@ export default function InstituteManagementPage() {
     const [institutePhoto, setInstitutePhoto] = useState('');
     const [photoPreview, setPhotoPreview] = useState('');
     const [students, setStudents] = useState(initialStudents);
+    const [teachers, setTeachers] = useState(initialTeachers);
+    const [attendanceMode, setAttendanceMode] = useState<'daily' | 'period'>('daily');
+    const { toast } = useToast();
 
     useEffect(() => {
         try {
             const name = localStorage.getItem('instituteName');
             const photo = localStorage.getItem('institutePhoto');
+            const mode = localStorage.getItem('attendanceMode') as 'daily' | 'period';
             if (name) setInstituteName(name);
             if (photo) {
                 setInstitutePhoto(photo);
                 setPhotoPreview(photo);
             }
+            if (mode) setAttendanceMode(mode);
         } catch (error) {
             console.error('Failed to access localStorage:', error);
         }
@@ -72,10 +81,18 @@ export default function InstituteManagementPage() {
         try {
             localStorage.setItem('instituteName', instituteName);
             localStorage.setItem('institutePhoto', photoPreview);
-            alert('Institute details saved!');
+            localStorage.setItem('attendanceMode', attendanceMode);
+            toast({
+                title: 'Settings Saved!',
+                description: 'Your institute details and settings have been updated.',
+            });
         } catch (error) {
             console.error('Failed to save to localStorage:', error);
-            alert('Failed to save details.');
+            toast({
+                title: 'Error Saving',
+                description: 'Failed to save institute details.',
+                variant: 'destructive',
+            })
         }
     };
 
@@ -88,7 +105,6 @@ export default function InstituteManagementPage() {
           </TabsTrigger>
           <TabsTrigger value="teachers">Teachers</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
-          <TabsTrigger value="courses">Courses</TabsTrigger>
           <TabsTrigger value="attendance"><CheckSquare className="mr-2 h-4 w-4" /> Attendance</TabsTrigger>
         </TabsList>
         <TabsContent value="institute_details">
@@ -121,6 +137,30 @@ export default function InstituteManagementPage() {
                             </Button>
                         </div>
                     </div>
+                     <Card className="mt-4">
+                        <CardHeader>
+                            <CardTitle className="flex items-center text-lg gap-2"><Settings className="h-5 w-5"/> Attendance Settings</CardTitle>
+                            <CardDescription>Choose how attendance is recorded across the institute. This setting affects all teachers.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <RadioGroup value={attendanceMode} onValueChange={(value) => setAttendanceMode(value as 'daily' | 'period')}>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="daily" id="daily" />
+                                    <Label htmlFor="daily" className="font-normal">
+                                        <p className="font-semibold">Once a day</p> 
+                                        <p className="text-sm text-muted-foreground">Only the designated class teacher can mark attendance once for the entire day.</p>
+                                    </Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <RadioGroupItem value="period" id="period" />
+                                    <Label htmlFor="period" className="font-normal">
+                                         <p className="font-semibold">Per period</p> 
+                                        <p className="text-sm text-muted-foreground">Every subject teacher must mark attendance for their specific period.</p>
+                                    </Label>
+                                </div>
+                            </RadioGroup>
+                        </CardContent>
+                    </Card>
                 </CardContent>
                 <CardFooter>
                     <Button onClick={handleSave}>Save Changes</Button>
@@ -128,30 +168,52 @@ export default function InstituteManagementPage() {
             </Card>
         </TabsContent>
         <TabsContent value="teachers">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Subject</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {teachers.map((teacher) => (
-                <TableRow key={teacher.id}>
-                  <TableCell>{teacher.id}</TableCell>
-                  <TableCell className="font-medium">{teacher.name}</TableCell>
-                  <TableCell>{teacher.subject}</TableCell>
-                  <TableCell>
-                    <Badge variant={teacher.status === 'Active' ? 'default' : 'secondary'}>
-                      {teacher.status}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+           <Card>
+                 <CardHeader>
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <CardTitle>Teacher Management</CardTitle>
+                            <CardDescription>Add, edit, or remove teachers from the institute.</CardDescription>
+                        </div>
+                        <Button><PlusCircle className="mr-2 h-4 w-4" /> Add Teacher</Button>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                      <Table>
+                        <TableHeader>
+                        <TableRow>
+                            <TableHead>ID</TableHead>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Subjects</TableHead>
+                            <TableHead>Class Teacher Of</TableHead>
+                            <TableHead>Teacher Code</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                        {teachers.map((teacher) => (
+                            <TableRow key={teacher.id}>
+                                <TableCell>{teacher.id}</TableCell>
+                                <TableCell className="font-medium">{teacher.name}</TableCell>
+                                <TableCell>{teacher.subjects}</TableCell>
+                                <TableCell>{teacher.classTeacherOf}</TableCell>
+                                <TableCell><Badge variant="outline">{teacher.teacherCode}</Badge></TableCell>
+                                <TableCell>
+                                    <Badge variant={teacher.status === 'Active' ? 'default' : 'secondary'}>
+                                    {teacher.status}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="text-right space-x-2">
+                                    <Button variant="outline" size="icon"><Edit className="h-4 w-4" /></Button>
+                                    <Button variant="destructive" size="icon"><Trash2 className="h-4 w-4" /></Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+           </Card>
         </TabsContent>
         <TabsContent value="students">
             <Card>
@@ -196,28 +258,6 @@ export default function InstituteManagementPage() {
                     </Table>
                 </CardContent>
             </Card>
-        </TabsContent>
-        <TabsContent value="courses">
-           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Course Name</TableHead>
-                <TableHead>Teacher</TableHead>
-                <TableHead>Enrolled Students</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {courses.map((course) => (
-                <TableRow key={course.id}>
-                  <TableCell>{course.id}</TableCell>
-                  <TableCell className="font-medium">{course.name}</TableCell>
-                  <TableCell>{course.teacher}</TableCell>
-                  <TableCell>{course.students}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
         </TabsContent>
         <TabsContent value="attendance">
             <TakeAttendance />
